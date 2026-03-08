@@ -1,0 +1,2377 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>儿童学习打卡 - 测验功能模块原型</title>
+    <style>
+        /* 奥特曼主题蓝色系 - 与现有原型一致 */
+        :root {
+            --primary-blue: #0066cc;
+            --secondary-blue: #3399ff;
+            --light-blue: #99ccff;
+            --accent-blue: #003366;
+            --success-green: #00cc66;
+            --warning-orange: #ff9900;
+            --danger-red: #ff3366;
+            --text-dark: #333333;
+            --text-light: #ffffff;
+            --bg-light: #f5f9ff;
+            --border-color: #cce0ff;
+            --card-shadow: 0 4px 12px rgba(0, 102, 204, 0.1);
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial Rounded MT Bold', 'Arial', sans-serif;
+        }
+        
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        /* 头部区域 */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+            border-radius: 16px;
+            color: var(--text-light);
+            box-shadow: var(--card-shadow);
+        }
+        
+        .header-left h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+        
+        .header-left p {
+            color: var(--light-blue);
+            font-size: 16px;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background-color: rgba(255, 255, 255, 0.2);
+            padding: 12px 20px;
+            border-radius: 12px;
+        }
+        
+        .user-avatar {
+            width: 48px;
+            height: 48px;
+            background-color: var(--light-blue);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: var(--primary-blue);
+            font-weight: bold;
+        }
+        
+        .user-details h3 {
+            font-size: 18px;
+            margin-bottom: 4px;
+        }
+        
+        .user-stats {
+            display: flex;
+            gap: 15px;
+            font-size: 14px;
+            color: var(--light-blue);
+        }
+        
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        /* 主要内容区域 */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        /* 卡片通用样式 */
+        .card {
+            background-color: var(--text-light);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: var(--card-shadow);
+            transition: var(--transition);
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 24px rgba(0, 102, 204, 0.15);
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--border-color);
+        }
+        
+        .card-title {
+            font-size: 22px;
+            color: var(--accent-blue);
+            font-weight: bold;
+        }
+        
+        /* 测验列表区域 */
+        .quiz-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 15px;
+        }
+        
+        .quiz-card {
+            background-color: var(--bg-light);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .quiz-card:hover {
+            border-color: var(--secondary-blue);
+            background-color: var(--light-blue);
+        }
+        
+        .quiz-subject {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .subject-math {
+            background-color: rgba(255, 107, 107, 0.2);
+            color: #FF6B6B;
+        }
+        
+        .subject-chinese {
+            background-color: rgba(78, 205, 196, 0.2);
+            color: #4ECDC4;
+        }
+        
+        .subject-english {
+            background-color: rgba(255, 209, 102, 0.2);
+            color: #FFD166;
+        }
+        
+        .subject-science {
+            background-color: rgba(123, 104, 238, 0.2);
+            color: #7B68EE;
+        }
+        
+        .quiz-difficulty {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-left: 8px;
+        }
+        
+        .difficulty-easy {
+            background-color: rgba(0, 204, 102, 0.2);
+            color: var(--success-green);
+        }
+        
+        .difficulty-medium {
+            background-color: rgba(255, 153, 0, 0.2);
+            color: var(--warning-orange);
+        }
+        
+        .difficulty-hard {
+            background-color: rgba(255, 51, 102, 0.2);
+            color: var(--danger-red);
+        }
+        
+        .quiz-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .stat {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        /* 答题界面区域 */
+        .quiz-interface {
+            display: none;
+        }
+        
+        .quiz-active .quiz-interface {
+            display: block;
+        }
+        
+        .quiz-active .quiz-list-section {
+            display: none;
+        }
+        
+        .question-card {
+            margin-bottom: 25px;
+        }
+        
+        .question-text {
+            font-size: 20px;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+        
+        .options-grid {
+            display: grid;
+            gap: 12px;
+        }
+        
+        .option {
+            background-color: var(--bg-light);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .option:hover {
+            border-color: var(--secondary-blue);
+            background-color: var(--light-blue);
+        }
+        
+        .option.selected {
+            border-color: var(--primary-blue);
+            background-color: var(--light-blue);
+        }
+        
+        .option.correct {
+            border-color: var(--success-green);
+            background-color: rgba(0, 204, 102, 0.1);
+        }
+        
+        .option.incorrect {
+            border-color: var(--danger-red);
+            background-color: rgba(255, 51, 102, 0.1);
+        }
+        
+        .option-letter {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background-color: var(--primary-blue);
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        
+        .option-text {
+            flex: 1;
+        }
+        
+        /* 进度条 */
+        .quiz-progress {
+            margin: 25px 0;
+        }
+        
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        
+        .progress-bar {
+            height: 12px;
+            background-color: var(--border-color);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-blue), var(--secondary-blue));
+            border-radius: 6px;
+            transition: width 0.5s ease;
+        }
+        
+        /* 计时器 */
+        .quiz-timer {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .timer-display {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary-blue);
+        }
+        
+        /* 按钮样式 */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-blue);
+            color: var(--text-light);
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--accent-blue);
+            transform: scale(1.05);
+        }
+        
+        .btn-secondary {
+            background-color: var(--light-blue);
+            color: var(--primary-blue);
+        }
+        
+        .btn-secondary:hover {
+            background-color: var(--secondary-blue);
+            color: var(--text-light);
+        }
+        
+        .btn-success {
+            background-color: var(--success-green);
+            color: var(--text-light);
+        }
+        
+        .btn-success:hover {
+            background-color: #00aa55;
+            transform: scale(1.05);
+        }
+        
+        .btn-warning {
+            background-color: var(--warning-orange);
+            color: var(--text-light);
+        }
+        
+        .btn-warning:hover {
+            background-color: #e68a00;
+            transform: scale(1.05);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        
+        /* 结果页面 */
+        .result-section {
+            display: none;
+            text-align: center;
+        }
+        
+        .quiz-complete .result-section {
+            display: block;
+        }
+        
+        .quiz-complete .quiz-interface {
+            display: none;
+        }
+        
+        .score-display {
+            font-size: 72px;
+            font-weight: bold;
+            color: var(--primary-blue);
+            margin: 20px 0;
+        }
+        
+        .result-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 30px 0;
+        }
+        
+        .stat-box {
+            background-color: var(--bg-light);
+            border-radius: 12px;
+            padding: 20px;
+        }
+        
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--accent-blue);
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .explanation-section {
+            background-color: var(--bg-light);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 25px;
+            text-align: left;
+        }
+        
+        .explanation-title {
+            font-size: 18px;
+            color: var(--accent-blue);
+            margin-bottom: 15px;
+        }
+        
+        /* 历史记录 */
+        .history-list {
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 15px;
+        }
+        
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .history-item:last-child {
+            border-bottom: none;
+        }
+        
+        .history-content {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .history-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--light-blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-blue);
+            font-weight: bold;
+            font-size: 18px;
+        }
+        
+        .history-details h4 {
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+        
+        .history-details p {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .history-score {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--success-green);
+        }
+        
+        /* 消息通知 */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+            color: var(--text-light);
+            padding: 16px 24px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 102, 204, 0.3);
+            z-index: 1000;
+            transform: translateX(400px);
+            transition: transform 0.5s ease;
+            max-width: 350px;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        
+        .notification-message {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .quiz-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+            
+            .score-display {
+                font-size: 56px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .header {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+            
+            .quiz-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .result-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    <!-- 引入Font Awesome图标 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 头部区域 -->
+        <header class="header">
+            <div class="header-left">
+                <h1><i class="fas fa-graduation-cap"></i> 奥特曼学习测验</h1>
+                <p>挑战自我，获得积分，提升等级！</p>
+            </div>
+            <div class="user-info">
+                <div class="user-avatar" id="userAvatar">?</div>
+                <div class="user-details">
+                    <h3 id="userName">未登录</h3>
+                    <div class="user-stats">
+                        <div class="stat-item">
+                            <i class="fas fa-trophy"></i>
+                            <span id="userLevel">等级: 0</span>
+                        </div>
+                        <div class="stat-item">
+                            <i class="fas fa-star"></i>
+                            <span id="userPoints">积分: 0</span>
+                        </div>
+                        <div class="stat-item">
+                            <i class="fas fa-check-circle"></i>
+                            <span id="quizCompleted">测验: 0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+        
+        <!-- 主要内容区域 -->
+        <div class="main-content">
+            <!-- 左侧面板：测验列表和历史记录 -->
+            <div class="left-panel">
+                <!-- 测验列表卡片 -->
+                <section class="card quiz-list-section" id="quizListSection">
+                    <div class="card-header">
+                        <h2 class="card-title"><i class="fas fa-list"></i> 选择测验</h2>
+                        <div class="quiz-count" id="quizCount">共8个测验</div>
+                    </div>
+                    
+                    <div class="quiz-grid" id="quizGrid">
+                        <!-- 测验将通过JavaScript动态生成 -->
+                    </div>
+                </section>
+                
+                <!-- 历史记录卡片 -->
+                <section class="card">
+                    <div class="card-header">
+                        <h2 class="card-title"><i class="fas fa-history"></i> 测验历史</h2>
+                        <button class="btn btn-secondary btn-sm" onclick="clearQuizHistory()" style="padding: 6px 12px; font-size: 12px;">
+                            <i class="fas fa-trash"></i> 清空
+                        </button>
+                    </div>
+                    
+                    <div class="history-list" id="historyList">
+                        <!-- 历史记录将通过JavaScript动态生成 -->
+                    </div>
+                </section>
+            </div>
+            
+            <!-- 右侧面板：答题界面和结果 -->
+            <div class="right-panel" id="rightPanel">
+                <!-- 答题界面 -->
+                <div class="quiz-interface" id="quizInterface">
+                    <section class="card">
+                        <div class="card-header">
+                            <h2 class="card-title" id="currentQuizTitle">测验标题</h2>
+                            <div class="quiz-status" id="quizStatus">进行中</div>
+                        </div>
+                        
+                        <!-- 计时器 -->
+                        <div class="quiz-timer">
+                            <i class="fas fa-clock" style="color: var(--primary-blue);"></i>
+                            <div class="timer-display" id="quizTimer">00:00</div>
+                        </div>
+                        
+                        <!-- 进度条 -->
+                        <div class="quiz-progress">
+                            <div class="progress-header">
+                                <span id="currentQuestion">第1题</span>
+                                <span id="progressText">1/10</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="progressFill" style="width: 10%"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- 问题卡片 -->
+                        <div class="question-card">
+                            <div class="question-text" id="questionText">问题内容...</div>
+                            
+                            <div class="options-grid" id="optionsGrid">
+                                <!-- 选项将通过JavaScript动态生成 -->
+                            </div>
+                        </div>
+                        
+                        <!-- 控制按钮 -->
+                        <div style="display: flex; justify-content: space-between; margin-top: 30px;">
+                            <button class="btn btn-secondary" id="prevBtn" onclick="prevQuestion()" disabled>
+                                <i class="fas fa-arrow-left"></i> 上一题
+                            </button>
+                            <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()">
+                                下一题 <i class="fas fa-arrow-right"></i>
+                            </button>
+                            <button class="btn btn-success" id="submitBtn" onclick="submitQuiz()" style="display: none;">
+                                <i class="fas fa-paper-plane"></i> 提交测验
+                            </button>
+                        </div>
+                    </section>
+                </div>
+                
+                <!-- 结果页面 -->
+                <div class="result-section" id="resultSection">
+                    <section class="card">
+                        <div class="card-header">
+                            <h2 class="card-title"><i class="fas fa-award"></i> 测验完成！</h2>
+                            <button class="btn btn-secondary" onclick="backToQuizList()">
+                                <i class="fas fa-list"></i> 返回列表
+                            </button>
+                        </div>
+                        
+                        <div class="score-display" id="finalScore">100分</div>
+                        <p style="font-size: 18px; color: #666; margin-bottom: 30px;" id="scoreMessage">优秀！你做得太棒了！</p>
+                        
+                        <div class="result-stats">
+                            <div class="stat-box">
+                                <div class="stat-value" id="correctCount">10</div>
+                                <div class="stat-label">正确题目</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-value" id="totalQuestions">10</div>
+                                <div class="stat-label">总题目数</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-value" id="accuracyRate">100%</div>
+                                <div class="stat-label">正确率</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-value" id="pointsEarned">+50</div>
+                                <div class="stat-label">获得积分</div>
+                            </div>
+                        </div>
+                        
+                        <div class="explanation-section">
+                            <div class="explanation-title">详细答案解析</div>
+                            <div id="answerExplanations">
+                                <!-- 答案解析将通过JavaScript动态生成 -->
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 消息通知 -->
+    <div class="notification" id="notification">
+        <div class="notification-title" id="notificationTitle">通知</div>
+        <div class="notification-message" id="notificationMessage">这是一条通知消息</div>
+    </div>
+    
+    <script>
+        // 全局变量
+        let currentUser = null;
+        let currentQuiz = null;
+        let currentQuestionIndex = 0;
+        let userAnswers = [];
+        let quizTimer = null;
+        let quizSeconds = 0;
+        let isQuizActive = false;
+        
+        // 测验数据
+        const quizzes = [
+            // 数学测验
+            {
+                id: 'math-001',
+                title: '数学基础运算',
+                subject: '数学',
+                description: '二年级数学加减乘除基础运算练习',
+                difficulty: 'easy',
+                questionCount: 10,
+                estimatedTime: 15, // 分钟
+                rewardPoints: 20,
+                questions: [
+                    {
+                        id: 1,
+                        text: '8 + 7 等于多少？',
+                        options: [
+                            { id: 'A', text: '13' },
+                            { id: 'B', text: '14' },
+                            { id: 'C', text: '15' },
+                            { id: 'D', text: '16' }
+                        ],
+                        correctAnswer: 'C',
+                        explanation: '8 + 7 = 15，这是基础的加法运算。'
+                    },
+                    {
+                        id: 2,
+                        text: '15 - 6 等于多少？',
+                        options: [
+                            { id: 'A', text: '7' },
+                            { id: 'B', text: '8' },
+                            { id: 'C', text: '9' },
+                            { id: 'D', text: '10' }
+                        ],
+                        correctAnswer: 'C',
+                        explanation: '15 - 6 = 9，这是基础的减法运算。'
+                    },
+                    {
+                        id: 3,
+                        text: '3 × 4 等于多少？',
+                        options: [
+                            { id: 'A', text: '7' },
+                            { id: 'B', text: '10' },
+                            { id: 'C', text: '12' },
+                            { id: 'D', text: '14' }
+                        ],
+                        correctAnswer: 'C',
+                        explanation: '3 × 4 = 12，这是基础的乘法运算。'
+                    },
+                    {
+                        id: 4,
+                        text: '24 ÷ 6 等于多少？',
+                        options: [
+                            { id: 'A', text: '3' },
+                            { id: 'B', text: '4' },
+                            { id: 'C', text: '5' },
+                            { id: 'D', text: '6' }
+                        ],
+                        correctAnswer: 'B',
+                        explanation: '24 ÷ 6 = 4，这是基础的除法运算。'
+                    },
+                    {
+                        id: 5,
+                        text: '小明有12个苹果，吃了3个，还剩几个？',
+                        options: [
+                            { id: 'A', text: '8' },
+                            { id: 'B', text: '9' },
+                            { id: 'C', text: '10' },
+                            { id: 'D', text: '11' }
+                        ],
+                        correctAnswer: 'B',
+                        explanation: '12 - 3 = 9，这是简单的应用题。'
+                    },
+                    {
+                        id: 6,
+                        text: '5 + 6 + 7 等于多少？',
+                        options: [
+                            { id: 'A', text: '16' },
+                            { id: 'B', text: '17' },
+                            { id: 'C', text: '18' },
+                            { id: 'D', text: '19' }
+                        ],
+                        correctAnswer: 'C',
+                        explanation: '5 + 6 = 11，11 + 7 = 18，这是连加运算。'
+                    },
+                    {
+                        id: 7,
+                        text: '20 - 8 - 3 等于多少？',
+                        options: [
+                            { id: 'A', text: '8' },
+                            { id: 'B', text: '9' },
+                            { id: 'C', text: '10' },
+                            { id: 'D', text: '11' }
+                        ],
+                        correctAnswer: 'B',
+                        explanation: '20 - 8 = 12，12 - 3 = 9，这是连减运算。'
+                    },
+                    {
+                        id: 8,
+                        text: '2 × 3 × 4 等于多少？',
+                        options: [
+                            { id: 'A', text: '20' },
+                            { id: 'B', text: '22' },
+                            { id: 'C', text: '24' },
+                            { id: 'D', text: '26' }
+                        ],
+                        correctAnswer: 'C',
+                        explanation: '2 × 3 = 6，6 × 4 = 24，这是连乘运算。'
+                    },
+                    {
+                        id: 9,
+                        text: '36 ÷ 4 ÷ 3 等于多少？',
+                        options: [
+                            { id: 'A', text: '2' },
+                            { id: 'B', text: '3' },
+                            { id: 'C', text: '4' },
+                            { id: 'D', text: '5' }
+                        ],
+                        correctAnswer: 'B',
+                        explanation: '36 ÷ 4 = 9，9 ÷ 3 = 3，这是连除运算。'
+                    },
+                    {
+                        id: 10,
+                        text: '一个正方形有4条边，3个正方形有多少条边？',
+                        options: [
+                            { id: 'A', text: '10' },
+                            { id: 'B', text: '11' },
+                            { id: 'C', text: '12' },
+                            { id: 'D', text: '13' }
+                        ],
+                        correctAnswer: 'C',
+                        explanation: '4 × 3 = 12，这是乘法应用题。'
+                    }
+                ]
+            },
+            {
+                id: 'math-002',
+                title: '数学应用题挑战',
+                subject: '数学',
+                description: '三年级数学应用题，考验逻辑思维',
+                difficulty: 'medium',
+                questionCount: 8,
+                estimatedTime: 20,
+                rewardPoints: 30,
+                questions: [
+                    {
+                        id: 1,
+                        text: '小红有15元，买了一个铅笔盒花了7元，还剩多少钱？',
+                        options: [
+                            { id: 'A', text: '6元' },
+                            { id: 'B', text: '7元' },
+                            { id: 'C', text: '8元' },
+                            { id: 'D', text: '9元' }
+                        ],
+                        correctAnswer: 'C',
+                        explanation: '15 - 7 = 8元，这是基础的减法应用题。'
+                    },
+                    {
+                        id: 2,
+                        text: '小明每天读10页书，一周（7天）能读多少页？',
+                        options: [
+                            { id: 'A', text: '60页' },
+                            { id: 'B', text: '65页' },
+                            { id: 'C', text: '70页' },
+                            { id: 'D', text: '75页' }
+                        ],
+                        correctAnswer: 'C',
+                        explanation: '10 × 7 = 70页，这是乘法应用题。'
+                    },
+                    {
+                        id: 3,
+                        text: '一个班级有24名学生，每4人一组，可以分成几组？',
+                        options: [
+                            { id: 'A', text: '5组' },
+                            { id: 'B', text: '6组' },
+                            { id: 'C', text: '7组' },
+                            { id: 'D', text: '8组' }
+                        ],
+                        correctAnswer: 'B',
+                        explanation: '24 ÷ 4 = 6组，这是除法应用题。'
+                    },
+                    {
+                        id: 4,
+                        text: '爸爸买了3箱苹果，每箱有8个苹果，一共有多少个？',
+                        options: [
+                            { id: 'A', text: '20个' },
+                            { id: 'B', text: '22个' },
+                            { id: 'C', text: '24个' },
+                            { id: 'D', text: '26个' }
+                        ],
+                        correctAnswer: 'C',
+                        explanation: '3 × 8 = 24个，这是乘法应用题。'
+                    },
+                    {
+                        id: 5,
+                        text: '一条绳子长18米，剪成3段，每段多长？',
+                        options: [
+                            { id: 'A', text: '5米' },
+                            { id: 'B', text: '6米' },
+                            { id: 'C', text: '7米' },
+                            { id: 'D', text: '8米' }
+                        ],
+                        correctAnswer: 'B',
+                        explanation: '18 ÷ 3 = 6米，这是等分除法应用题。'
+                    },
+                    {
+                        id: 6,
+                        text: '小华有30颗糖，给了弟弟10颗，又给了妹妹5颗，还剩多少颗？',
+                        options: [
+                            { id: 'A', text: '10颗' },
+                            { id: 'B', text: '15颗' },
+                            { id: 'C', text: '20颗' },
+                            { id: 'D', text: '25颗' }
+                        ],
+                        correctAnswer: 'B',
+                        explanation: '30 - 10 - 5 = 15颗，这是连减应用题。'
+                    },
+                    {
+                        id: 7,
+                        text: '每张邮票8角，买5张邮票需要多少钱？',
+                        options: [
+                            { id: 'A', text: '3元' },
+                            { id: 'B', text: '3元5角' },
+                            { id: 'C', text: '4元' },
+                            { id: 'D', text: '4元5角' }
+                        ],
+                        correctAnswer: 'C',
+                        explanation: '8角 × 5 = 40角 = 4元，这是带单位的乘法应用题。'
+                    },
+                    {
+                        id: 8,
+                        text: '一个长方形的长是10厘米，宽是5厘米，周长是多少？',
+                        options: [
+                            { id: 'A', text: '25厘米' },
+                            { id: 'B', text: '28厘米' },
+                            { id: 'C', text: '30厘米' },
+                            { id: 'D', text: '32厘米' }
+                        ],
+                        correctAnswer: 'C',
+                        explanation: '(10 + 5) × 2 = 30厘米，这是周长计算应用题。'
+                    }
+                ]
+            },
+            // 语文测验
+            {
+                id: 'chinese-001',
+                title: '语文词语搭配',
+                subject: '语文',
+                description: '二年级语文词语搭配和造句练习',
+                difficulty: 'easy',
+                questionCount: 10,
+                estimatedTime: 15,
+                rewardPoints: 20,
+                questions: [
+                    {
+                        id: 1,
+                        text: '下列词语中，哪个与"快乐"意思最接近？',
+                        options: [
+                            { id: 'A', text: '悲伤' },
+                            { id: 'B', text: '开心' },
+                            { id: 'C', text: '生气' },
+                            { id: 'D', text: '害怕' }
+                        ],
+                        correctAnswer: 'B',
+                        explanation: '"快乐"和"开心"都表示高兴、愉快的情绪。'
+                    },
+                    {
+                        id: 2,
+                        text: '下列词语中，哪个是描写天气的？',
+                        options: [
+                            { id: 'A', text: '桌子' },
+                            { id: 'B', text: '书包' },
+                            { id: 'C', text: '晴天' },
+                            { id: 'D', text: '跑步' }
+                        ],
+                        correctAnswer: 'C',
+                        explanation: '"晴天"是描写天气状况的词语。'
+                    },
+                    {
+                        id: 3,
+                        text: '下列词语搭配正确的是？',
+                        options: [
+                            { id: 'A', text: '吃书' },
+                            { id: 'B', text: '喝饭' },
+                            { id: 'C', text: '读书' },
+                            { id: 'D', text: '走水' }
+                        ],
+                        correctAnswer: 'C',
+                        explanation: '"读书"是常用的正确搭配，其他搭配都不正确。'
+                    },
+                    {
+                        id: 4,
+                        text: '"妈妈在厨房里做饭。"这句话中，"厨房"是表示什么？',
+                        options: [
+                            { id: 'A', text: '人物' },
+                            { id: 'B', text: '地点' },
+                            { id: 'C', text: '时间' },
+                            { id: 'D', text: '动作' }
+                        ],
+                        correctAnswer: 'B',
+                        explanation: '"厨房"是表示地点的名词。'
+                    },
+                    {
+                        id: 5,
+                        text: '下列哪个词语是反义词？',
+                        options: [
+                            { id: 'A', text: '大-小' },
+                            { id: 'B', text: '红-花' },
+                            { id: 'C', text: '跑-走' },
+                            { id: 'D', text: '书-本' }
+                        ],
+                        correctAnswer: 'A',
+                        explanation: '"大"和"小"是意思相反的词，是一对反义词。'
+                    },
+                    {
+                        id: 6,
+                        text: '"小明高兴地跳了起来。"这句话中，"高兴地"是形容什么的？',
+                        options: [
+                            { id: 'A', text: '名词' },
+                            { id: 'B', text: '动词' },
+                            { id: 'C', text: '形容词' },
+                            { id: 'D', text: '副词' }
+                        ],
+                        correctAnswer: 'D',
+                        explanation: '"高兴地"是副词，修饰动词"跳"。'
+                    },
+                    {
+                        id: 7,
+                        text: '下列哪个词语是描写颜色的？',
+                        options: [
+                            { id: 'A', text: '圆形' },
+                            { id: 'B', text: '蓝色' },
+                            { id: 'C', text: '快速' },
+                            { id: 'D', text: '温暖' }
+                        ],
+                        correctAnswer: 'B',
+                        explanation: '"蓝色"是表示颜色的词语。'
+                    },
+                    {
+                        id: 8,
+                        text: '"太阳从东方升起。"这句话中，"从"是什么词？',
+                        options: [
+                            { id: 'A', text: '名词' },
+                            { id: 'B', text: '动词' },
+                            { id: 'C', text: '介词' },
+                            { id: 'D', text: '形容词' }
+                        ],
+                        correctAnswer: 'C',
+                        explanation: '"从"是介词，表示起点。'
+                    },
+                    {
+                        id: 9,
+                        text: '下列词语中，哪个是动词？',
+                        options: [
+                            { id: 'A', text: '美丽' },
+                            { id: 'B', text: '跑步' },
+                            { id: 'C', text: '书本' },
+                            { id: 'D', text: '明天' }
+                        ],
+                        correctAnswer: 'B',
+                        explanation: '"跑步"是表示动作的动词。'
+                    },
+                    {
+                        id: 10,
+                        text: '"春天来了，花儿都开了。"这句话描写的是什么季节？',
+                        options: [
+                            { id: 'A', text: '春天' },
+                            { id: 'B', text: '夏天' },
+                            { id: 'C', text: '秋天' },
+                            { id: 'D', text: '冬天' }
+                        ],
+                        correctAnswer: 'A',
+                        explanation: '这句话明确提到了"春天来了"，所以描写的是春天。'
+                    }
+                ]
+            },
+            {
+                id: 'chinese-002',
+                title: '语文古诗填空',
+                subject: '语文',
+                description: '经典古诗填空和理解',
+                difficulty: 'medium',
+                questionCount: 8,
+                estimatedTime: 20,
+                rewardPoints: 30,
+                questions: [
+                    {
+                        id: 1,
+                        text: '"床前明月光，疑是地上霜。举头望明月，低头思故乡。"这首诗的作者是谁？',
+                        options: [
+                            { id: 'A', text: '杜甫' },
+                            { id: 'B', text: '李白' },
+                            { id: 'C', text: '白居易' },
+                            { id: 'D', text: '王之涣' }
+                        ],
+                        correctAnswer: 'B',
+                        explanation: '这首诗是唐代诗人李白的《静夜思》。'
+                    },
+                    {
+                        id: 2,
+                        text: '"春眠不觉晓，处处闻啼鸟。"的下一句是什么？',
+                        options: [
+                            { id: 'A', text: '欲穷千里目' },
+                            { id: 'B', text: '夜来风雨声' },
+                            { id: 'C', text: '更上一层楼' },
+                            { id: 'D', text: '花落知多少' }
+                        ],
+                        correctAnswer: 'B',
+                        explanation: '完整的诗句是："春眠不觉晓，处处闻啼鸟。夜来风雨声，花落知多少。"'
+                    },
+                    {
+                        id: 3,
+                        text: '"白日依山尽，黄河入海流。"的下一句是什么？',
+                        options: [
+                            { id: 'A', text: '欲穷千里目' },
+                            { id: 'B', text: '更上一层楼' },
+                            { id: 'C', text: '举头望明月' },
+                            { id: 'D', text: '低头思故乡' }
+                        ],
+                        correctAnswer: 'A',
+                        explanation: '完整的诗句是："白日依山尽，黄河入海流。欲穷千里目，更上一层楼。"'
+                    },
+                    {
+                        id: 4,
+                        text: '"锄禾日当午，汗滴禾下土。"的下一句是什么？',
+                        options: [
+                            { id: 'A', text: '谁知盘中餐' },
+                            { id: 'B', text: '粒粒皆辛苦' },
+                            { id: 'C', text: '四海无闲田' },
+                            { id: 'D', text: '农夫犹饿死' }
+                        ],
+                        correctAnswer: 'A',
+                        explanation: '完整的诗句是："锄禾日当午，汗滴禾下土。谁知盘中餐，粒粒皆辛苦。"'
+                    },
+                    {
+                        id: 5,
+                        text: '"两个黄鹂鸣翠柳，一行白鹭上青天。"的下一句是什么？',
+                        options: [
+                            { id: 'A', text: '窗含西岭千秋雪' },
+                            { id: 'B', text: '门泊东吴万里船' },
+                            { id: 'C', text: '日照香炉生紫烟' },
+                            { id: 'D', text: '遥看瀑布挂前川' }
+                        ],
+                        correctAnswer: 'A',
+                        explanation: '完整的诗句是："两个黄鹂鸣翠柳，一行白鹭上青天。窗含西岭千秋雪，门泊东吴万里船。"'
+                    },
+                    {
+                        id: 6,
+                        text: '"远上寒山石径斜，白云生处有人家。"的下一句是什么？',
+                        options: [
+                            { id: 'A', text: '停车坐爱枫林晚' },
+                            { id: 'B', text: '霜叶红于二月花' },
+                            { id: 'C', text: '月落乌啼霜满天' },
+                            { id: 'D', text: '江枫渔火对愁眠' }
+                        ],
+                        correctAnswer: 'A',
+                        explanation: '完整的诗句是："远上寒山石径斜，白云生处有人家。停车坐爱枫林晚，霜叶红于二月花。"'
+                    },
+                    {
+                        id: 7,
+                        text: '"墙角数枝梅，凌寒独自开。"的下一句是什么？',
+                        options: [
+                            { id: 'A', text: '遥知不是雪' },
+                            { id: 'B', text: '为有暗香来' },
+                            { id: 'C', text: '千山鸟飞绝' },
+                            { id: 'D', text: '万径人踪灭' }
+                        ],
+                        correctAnswer: 'A',
+                        explanation: '完整的诗句是："墙角数枝梅，凌寒独自开。遥知不是雪，为有暗香来。"'
+                    },
+                    {
+                        id: 8,
+                        text: '"小时不识月，呼作白玉盘。"的下一句是什么？',
+                        options: [
+                            { id: 'A', text: '又疑瑶台镜' },
+                            { id: 'B', text: '飞在青云端' },
+                            { id: 'C', text: '床前明月光' },
+                            { id: 'D', text: '疑是地上霜' }
+                        ],
+                        correctAnswer: 'A',
+                        explanation: '完整的诗句是："小时不识月，呼作白玉盘。又疑瑶台镜，飞在青云端。"'
+                    }
+                ]
+            },
+            // 英语测验
+            {
+                id: 'english-001',
+                title: '英语基础单词',
+                subject: '英语',
+                description: '基础英语单词记忆和拼写',
+                difficulty: 'easy',
+                questionCount: 10,
+                estimatedTime: 15,
+                rewardPoints: 20,
+                questions: [
+                    {
+                        id: 1,
+                        text: '"苹果"的英语单词是什么？',
+                        options: [
+                            { id: 'A', text: 'banana' },
+                            { id: 'B', text: 'apple' },
+                            { id: 'C', text: 'orange' },
+                            { id: 'D', text: 'grape' }
+                        ],
+                        correctAnswer: 'B',
+                        explanation: '"苹果"的英语单词是"apple"。'
+                    },
+                    {
+                        id: 2,
+                        text: '"猫"的英语单词是什么？',
+                        options: [
+                            { id: 'A', text: 'dog' },
+                            { id: 'B', text: 'cat' },
+                            { id: 'C', text: 'bird' },
+                            { id: 'D', text: 'fish' }
+                        ],
+                        correctAnswer: 'B',
+                        explanation: '"猫"的英语单词是"cat"。'
+                    },
+                    {
+                        id: 3,
+                        text: '"红色"的英语单词是什么？',
+                        options: [
+                            { id: 'A', text: 'blue' },
+                            { id: 'B', text: 'green' },
+                            { id: 'C', text: 'red' },
+                            { id: 'D', text: 'yellow' }
+                        ],
+                        correctAnswer: 'C',
+                        explanation: '"红色"的英语单词是"red"。'
+                    },
+                    {
+                        id: 4,
+                        text: '"书"的英语单词是什么？',
+                        options: [
+                            { id: 'A', text: 'pen' },
+                            { id: 'B', text: 'book' },
+                            { id: 'C', text: 'desk' },
+                            { id: 'D', text: 'chair' }
+                        ],
+                        correctAnswer: 'B',
+                        explanation: '"书"的英语单词是"book"。'
+                    },
+                    {
+                        id: 5,
+                        text: '"学校"的英语单词是什么？',
+                        options: [
+                            { id: 'A', text: 'school' },
+                            { id: 'B', text: 'home' },
+                            { id: 'C', text: 'park' },
+                            { id: 'D', text: 'zoo' }
+                        ],
+                        correctAnswer: 'A',
+                        explanation: '"学校"的英语单词是"school"。'
+                    },
+                    {
+                        id: 6,
+                        text: '"妈妈"的英语单词是什么？',
+                        options: [
+                            { id: 'A', text: 'father' },
+                            { id: 'B', text: 'mother' },
+                            { id: 'C', text: 'sister' },
+                            { id: 'D', text: 'brother' }
+                        ],
+                        correctAnswer: 'B',
+                        explanation: '"妈妈"的英语单词是"mother"。'
+                    },
+                    {
+                        id: 7,
+                        text: '"水"的英语单词是什么？',
+                        options: [
+                            { id: 'A', text: 'water' },
+                            { id: 'B', text: 'milk' },
+                            { id: 'C', text: 'juice' },
+                            { id: 'D', text: 'tea' }
+                        ],
+                        correctAnswer: 'A',
+                        explanation: '"水"的英语单词是"water"。'
+                    },
+                    {
+                        id: 8,
+                        text: '"太阳"的英语单词是什么？',
+                        options: [
+                            { id: 'A', text: 'moon' },
+                            { id: 'B', text: 'star' },
+                            { id: 'C', text: 'sun' },
+                            { id: 'D', text: 'cloud' }
+                        ],
+                        correctAnswer: 'C',
+                        explanation: '"太阳"的英语单词是"sun"。'
+                    },
+                    {
+                        id: 9,
+                        text: '"快乐"的英语单词是什么？',
+                        options: [
+                            { id: 'A', text: 'happy' },
+                            { id: 'B', text: 'sad' },
+                            { id: 'C', text: 'angry' },
+                            { id: 'D', text: 'tired' }
+                        ],
+                        correctAnswer: 'A',
+                        explanation: '"快乐"的英语单词是"happy"。'
+                    },
+                    {
+                        id: 10,
+                        text: '"跑步"的英语单词是什么？',
+                        options: [
+                            { id: 'A', text: 'walk' },
+                            { id: 'B', text: 'run' },
+                            { id: 'C', text: 'jump' },
+                            { id: 'D', text: 'swim' }
+                        ],
+                        correctAnswer: 'B',
+                        explanation: '"跑步"的英语单词是"run"。'
+                    }
+                ]
+            },
+            {
+                id: 'english-002',
+                title: '英语简单句子',
+                subject: '英语',
+                description: '基础英语句子理解和翻译',
+                difficulty: 'medium',
+                questionCount: 8,
+                estimatedTime: 20,
+                rewardPoints: 30,
+                questions: [
+                    {
+                        id: 1,
+                        text: '"Hello, how are you?" 的中文意思是什么？',
+                        options: [
+                            { id: 'A', text: '你好，你是谁？' },
+                            { id: 'B', text: '你好，你叫什么名字？' },
+                            { id: 'C', text: '你好，你好吗？' },
+                            { id: 'D', text: '你好，你几岁了？' }
+                        ],
+                        correctAnswer: 'C',
+                        explanation: '"Hello, how are you?" 的中文意思是"你好，你好吗？"。'
+                    },
+                    {
+                        id: 2,
+                        text: '"My name is Tom." 的中文意思是什么？',
+                        options: [
+                            { id: 'A', text: '我叫汤姆。' },
+                            { id: 'B', text: '我是汤姆。' },
+                            { id: 'C', text: '汤姆是我的朋友。' },
+                            { id: 'D', text: '汤姆在这里。' }
+                        ],
+                        correctAnswer: 'A',
+                        explanation: '"My name is Tom." 的中文意思是"我叫汤姆。"。'
+                    },
+                    {
+                        id: 3,
+                        text: '"I am eight years old." 的中文意思是什么？',
+                        options: [
+                            { id: 'A', text: '我八岁了。' },
+                            { id: 'B', text: '我十八岁了。' },
+                            { id: 'C', text: '我八十岁了。' },
+                            { id: 'D', text: '我八个月了。' }
+                        ],
+                        correctAnswer: 'A',
+                        explanation: '"I am eight years old." 的中文意思是"我八岁了。"。'
+                    },
+                    {
+                        id: 4,
+                        text: '"I like apples." 的中文意思是什么？',
+                        options: [
+                            { id: 'A', text: '我吃苹果。' },
+                            { id: 'B', text: '我有苹果。' },
+                            { id: 'C', text: '我喜欢苹果。' },
+                            { id: 'D', text: '我买苹果。' }
+                        ],
+                        correctAnswer: 'C',
+                        explanation: '"I like apples." 的中文意思是"我喜欢苹果。"。'
+                    },
+                    {
+                        id: 5,
+                        text: '"What color is it?" 的中文意思是什么？',
+                        options: [
+                            { id: 'A', text: '它是什么？' },
+                            { id: 'B', text: '它在哪里？' },
+                            { id: 'C', text: '它是什么颜色？' },
+                            { id: 'D', text: '它有多大？' }
+                        ],
+                        correctAnswer: 'C',
+                        explanation: '"What color is it?" 的中文意思是"它是什么颜色？"。'
+                    },
+                    {
+                        id: 6,
+                        text: '"It is red." 的中文意思是什么？',
+                        options: [
+                            { id: 'A', text: '它是蓝色的。' },
+                            { id: 'B', text: '它是红色的。' },
+                            { id: 'C', text: '它是绿色的。' },
+                            { id: 'D', text: '它是黄色的。' }
+                        ],
+                        correctAnswer: 'B',
+                        explanation: '"It is red." 的中文意思是"它是红色的。"。'
+                    },
+                    {
+                        id: 7,
+                        text: '"Where is my book?" 的中文意思是什么？',
+                        options: [
+                            { id: 'A', text: '我的书是什么？' },
+                            { id: 'B', text: '我的书在哪里？' },
+                            { id: 'C', text: '我的书是谁的？' },
+                            { id: 'D', text: '我的书是什么颜色？' }
+                        ],
+                        correctAnswer: 'B',
+                        explanation: '"Where is my book?" 的中文意思是"我的书在哪里？"。'
+                    },
+                    {
+                        id: 8,
+                        text: '"Thank you very much." 的中文意思是什么？',
+                        options: [
+                            { id: 'A', text: '对不起。' },
+                            { id: 'B', text: '不客气。' },
+                            { id: 'C', text: '非常感谢。' },
+                            { id: 'D', text: '你好。' }
+                        ],
+                        correctAnswer: 'C',
+                        explanation: '"Thank you very much." 的中文意思是"非常感谢。"。'
+                    }
+                ]
+            },
+            // 科学测验
+            {
+                id: 'science-001',
+                title: '科学常识问答',
+                subject: '科学',
+                description: '基础科学知识和自然现象',
+                difficulty: 'easy',
+                questionCount: 10,
+                estimatedTime: 15,
+                rewardPoints: 20,
+                questions: [
+                    {
+                        id: 1,
+                        text: '下列哪个星球是太阳系中最大的行星？',
+                        options: [
+                            { id: 'A', text: '地球' },
+                            { id: 'B', text: '火星' },
+                            { id: 'C', text: '木星' },
+                            { id: 'D', text: '金星' }
+                        ],
+                        correctAnswer: 'C',
+                        explanation: '木星是太阳系中最大的行星，体积是地球的1300多倍。'
+                    },
+                    {
+                        id: 2,
+                        text: '下列哪种动物是哺乳动物？',
+                        options: [
+                            { id: 'A', text: '鱼' },
+                            { id: 'B', text: '鸟' },
+                            { id: 'C', text: '猫' },
+                            { id: 'D', text: '蛇' }
+                        ],
+                        correctAnswer: 'C',
+                        explanation: '猫是哺乳动物，哺乳动物的特征是胎生、哺乳、有毛发。'
+                    },
+                    {
+                        id: 3,
+                        text: '水的三种状态不包括下列哪种？',
+                        options: [
+                            { id: 'A', text: '固态' },
+                            { id: 'B', text: '液态' },
+                            { id: 'C', text: '气态' },
+                            { id: 'D', text: '等离子态' }
+                        ],
+                        correctAnswer: 'D',
+                        explanation: '水的三种常见状态是固态（冰）、液态（水）、气态（水蒸气），不包括等离子态。'
+                    },
+                    {
+                        id: 4,
+                        text: '植物进行光合作用需要什么？',
+                        options: [
+                            { id: 'A', text: '水、阳光、二氧化碳' },
+                            { id: 'B', text: '水、阳光、氧气' },
+                            { id: 'C', text: '水、土壤、二氧化碳' },
+                            { id: 'D', text: '土壤、阳光、氧气' }
+                        ],
+                        correctAnswer: 'A',
+                        explanation: '植物进行光合作用需要水、阳光和二氧化碳，产生氧气和有机物。'
+                    },
+                    {
+                        id: 5,
+                        text: '下列哪个季节天气最热？',
+                        options: [
+                            { id: 'A', text: '春季' },
+                            { id: 'B', text: '夏季' },
+                            { id: 'C', text: '秋季' },
+                            { id: 'D', text: '冬季' }
+                        ],
+                        correctAnswer: 'B',
+                        explanation: '夏季是一年中最热的季节，气温最高。'
+                    },
+                    {
+                        id: 6,
+                        text: '下列哪种物质可以导电？',
+                        options: [
+                            { id: 'A', text: '塑料' },
+                            { id: 'B', text: '木头' },
+                            { id: 'C', text: '橡胶' },
+                            { id: 'D', text: '铜' }
+                        ],
+                        correctAnswer: 'D',
+                        explanation: '铜是金属，可以导电；塑料、木头、橡胶是绝缘体，不导电。'
+                    },
+                    {
+                        id: 7,
+                        text: '下列哪个器官属于消化系统？',
+                        options: [
+                            { id: 'A', text: '心脏' },
+                            { id: 'B', text: '胃' },
+                            { id: 'C', text: '肺' },
+                            { id: 'D', text: '大脑' }
+                        ],
+                        correctAnswer: 'B',
+                        explanation: '胃属于消化系统，负责消化食物；心脏属于循环系统，肺属于呼吸系统，大脑属于神经系统。'
+                    },
+                    {
+                        id: 8,
+                        text: '彩虹有多少种颜色？',
+                        options: [
+                            { id: 'A', text: '5种' },
+                            { id: 'B', text: '6种' },
+                            { id: 'C', text: '7种' },
+                            { id: 'D', text: '8种' }
+                        ],
+                        correctAnswer: 'C',
+                        explanation: '彩虹通常有7种颜色：红、橙、黄、绿、蓝、靛、紫。'
+                    },
+                    {
+                        id: 9,
+                        text: '磁铁的两极是什么？',
+                        options: [
+                            { id: 'A', text: '东极和西极' },
+                            { id: 'B', text: '南极和北极' },
+                            { id: 'C', text: '阳极和阴极' },
+                            { id: 'D', text: '正极和负极' }
+                        ],
+                        correctAnswer: 'B',
+                        explanation: '磁铁的两极是南极（S极）和北极（N极），同极相斥，异极相吸。'
+                    },
+                    {
+                        id: 10,
+                        text: '下列哪种能源是可再生能源？',
+                        options: [
+                            { id: 'A', text: '煤炭' },
+                            { id: 'B', text: '石油' },
+                            { id: 'C', text: '天然气' },
+                            { id: 'D', text: '太阳能' }
+                        ],
+                        correctAnswer: 'D',
+                        explanation: '太阳能是可再生能源；煤炭、石油、天然气是化石燃料，不可再生。'
+                    }
+                ]
+            },
+            {
+                id: 'science-002',
+                title: '科学现象解释',
+                subject: '科学',
+                description: '常见科学现象的原理解释',
+                difficulty: 'medium',
+                questionCount: 8,
+                estimatedTime: 20,
+                rewardPoints: 30,
+                questions: [
+                    {
+                        id: 1,
+                        text: '为什么天空是蓝色的？',
+                        options: [
+                            { id: 'A', text: '因为海水反射' },
+                            { id: 'B', text: '因为大气散射' },
+                            { id: 'C', text: '因为太阳是蓝色' },
+                            { id: 'D', text: '因为云层颜色' }
+                        ],
+                        correctAnswer: 'B',
+                        explanation: '天空呈现蓝色是因为大气中的分子对太阳光中的蓝光散射更强。'
+                    },
+                    {
+                        id: 2,
+                        text: '为什么铁会生锈？',
+                        options: [
+                            { id: 'A', text: '因为受热' },
+                            { id: 'B', text: '因为潮湿和氧气' },
+                            { id: 'C', text: '因为光照' },
+                            { id: 'D', text: '因为受压' }
+                        ],
+                        correctAnswer: 'B',
+                        explanation: '铁生锈是铁与氧气和水发生化学反应，生成氧化铁（铁锈）。'
+                    },
+                    {
+                        id: 3,
+                        text: '为什么冰会浮在水面上？',
+                        options: [
+                            { id: 'A', text: '因为冰比水轻' },
+                            { id: 'B', text: '因为冰的密度比水小' },
+                            { id: 'C', text: '因为冰是固体' },
+                            { id: 'D', text: '因为水有浮力' }
+                        ],
+                        correctAnswer: 'B',
+                        explanation: '冰的密度比水小，所以冰会浮在水面上。水在4℃时密度最大，结冰时体积膨胀密度变小。'
+                    },
+                    {
+                        id: 4,
+                        text: '为什么月亮会有阴晴圆缺？',
+                        options: [
+                            { id: 'A', text: '因为地球遮挡' },
+                            { id: 'B', text: '因为月球自转' },
+                            { id: 'C', text: '因为日地月相对位置变化' },
+                            { id: 'D', text: '因为云层遮挡' }
+                        ],
+                        correctAnswer: 'C',
+                        explanation: '月相变化是由于月球围绕地球公转，日地月三者的相对位置不断变化，导致我们看到的月球被照亮部分不同。'
+                    },
+                    {
+                        id: 5,
+                        text: '为什么热水比冷水更容易结冰？',
+                        options: [
+                            { id: 'A', text: '姆潘巴现象，原因复杂' },
+                            { id: 'B', text: '热水蒸发快' },
+                            { id: 'C', text: '热水密度小' },
+                            { id: 'D', text: '热水分子活跃' }
+                        ],
+                        correctAnswer: 'A',
+                        explanation: '姆潘巴现象指在特定条件下，热水比冷水更快结冰，原因涉及蒸发、对流、过冷等多种因素。'
+                    },
+                    {
+                        id: 6,
+                        text: '为什么彩虹是弧形的？',
+                        options: [
+                            { id: 'A', text: '因为太阳是圆形' },
+                            { id: 'B', text: '因为光的折射角度固定' },
+                            { id: 'C', text: '因为大气层是球形' },
+                            { id: 'D', text: '因为水滴是球形' }
+                        ],
+                        correctAnswer: 'D',
+                        explanation: '彩虹呈弧形是因为光线在水滴内发生反射和折射，只有特定角度的光线才能进入人眼，这些光线构成一个圆锥形，我们看到的只是其一部分弧线。'
+                    },
+                    {
+                        id: 7,
+                        text: '为什么气球会飞起来？',
+                        options: [
+                            { id: 'A', text: '因为气球轻' },
+                            { id: 'B', text: '因为氦气或氢气密度比空气小' },
+                            { id: 'C', text: '因为空气浮力' },
+                            { id: 'D', text: '因为热空气上升' }
+                        ],
+                        correctAnswer: 'B',
+                        explanation: '气球飞起来是因为里面充的氦气或氢气密度比空气小，产生的浮力大于气球自身重量。'
+                    },
+                    {
+                        id: 8,
+                        text: '为什么闪电先看到后听到雷声？',
+                        options: [
+                            { id: 'A', text: '因为光速比声速快' },
+                            { id: 'B', text: '因为闪电先发生' },
+                            { id: 'C', text: '因为雷声传播慢' },
+                            { id: 'D', text: '因为眼睛比耳朵灵敏' }
+                        ],
+                        correctAnswer: 'A',
+                        explanation: '光速约为30万公里/秒，声速约为340米/秒，所以闪电的光先到达眼睛，雷声的声音后到达耳朵。'
+                    }
+                ]
+            }
+        ];
+        
+        // 奥特曼等级数据（与积分系统一致）
+        const ultramanLevels = [
+            {
+                level: 1,
+                name: "奥特曼新手",
+                pointsRequired: 0,
+                description: "刚刚开始学习之旅",
+                color: "#99ccff",
+                imageUrl: "https://s.coze.cn/image/nfrdGRJuewE/"
+            },
+            {
+                level: 2,
+                name: "奥特曼学员",
+                pointsRequired: 100,
+                description: "掌握了基础学习技能",
+                color: "#66b3ff",
+                imageUrl: "https://s.coze.cn/image/hndcM_l4iIk/"
+            },
+            {
+                level: 3,
+                name: "奥特曼战士",
+                pointsRequired: 300,
+                description: "能够坚持每天学习",
+                color: "#3399ff",
+                imageUrl: "https://s.coze.cn/image/OvzTVGDOisA/"
+            },
+            {
+                level: 4,
+                name: "奥特曼勇士",
+                pointsRequired: 600,
+                description: "学习习惯已经养成",
+                color: "#0066cc",
+                imageUrl: "https://s.coze.cn/image/VS-7ffp8p3w/"
+            },
+            {
+                level: 5,
+                name: "奥特曼精英",
+                pointsRequired: 1000,
+                description: "学习效率显著提升",
+                color: "#0052a3",
+                imageUrl: "https://s.coze.cn/image/Kb70P8Nyoh8/"
+            },
+            {
+                level: 6,
+                name: "奥特曼队长",
+                pointsRequired: 1500,
+                description: "能够指导他人学习",
+                color: "#003d7a",
+                imageUrl: "https://s.coze.cn/image/ngkRYkAJkhE/"
+            },
+            {
+                level: 7,
+                name: "奥特曼英雄",
+                pointsRequired: 2100,
+                description: "学习成果非常突出",
+                color: "#002952",
+                imageUrl: "https://s.coze.cn/image/U60BXbDg0Ck/"
+            },
+            {
+                level: 8,
+                name: "奥特曼传奇",
+                pointsRequired: 2800,
+                description: "成为学习榜样",
+                color: "#001429",
+                imageUrl: "https://s.coze.cn/image/xUi0ry-7PbM/"
+            },
+            {
+                level: 9,
+                name: "奥特曼王者",
+                pointsRequired: 3600,
+                description: "学习领域的顶尖者",
+                color: "#8B0000",
+                imageUrl: "https://s.coze.cn/image/jqzHVVoASMs/"
+            },
+            {
+                level: 10,
+                name: "奥特曼之神",
+                pointsRequired: 4500,
+                description: "学习大师，无所不能",
+                color: "#FFD700",
+                imageUrl: "https://s.coze.cn/image/vrR-Yr-G5IU/"
+            }
+        ];
+        
+        // 初始化函数
+        function init() {
+            loadCurrentUser();
+            renderQuizGrid();
+            updateUI();
+            loadQuizHistory();
+        }
+        
+        // 加载当前用户
+        function loadCurrentUser() {
+            // 尝试从localStorage获取当前用户
+            const userJson = localStorage.getItem('kidlearn_current_user');
+            if (userJson) {
+                currentUser = JSON.parse(userJson);
+                console.log('当前用户:', currentUser);
+            } else {
+                // 如果没有登录用户，尝试使用模拟用户
+                console.log('未检测到登录用户，使用默认测试用户');
+                const usersJson = localStorage.getItem('kidlearn_users');
+                if (usersJson) {
+                    const users = JSON.parse(usersJson);
+                    // 使用第一个孩子用户
+                    const childUser = users.find(u => u.role === 'child');
+                    if (childUser) {
+                        currentUser = childUser;
+                        // 设置为当前用户
+                        localStorage.setItem('kidlearn_current_user', JSON.stringify(childUser));
+                    }
+                }
+                
+                // 如果还是没有用户，创建测试数据
+                if (!currentUser) {
+                    currentUser = {
+                        id: 'test-child-001',
+                        username: 'testchild',
+                        displayName: '测试小明',
+                        role: 'child',
+                        currentPoints: 150,
+                        currentLevel: 3,
+                        streakDays: 7,
+                        dailyLearningGoal: 30
+                    };
+                    console.log('创建测试用户:', currentUser);
+                }
+            }
+        }
+        
+        // 更新用户界面
+        function updateUI() {
+            if (!currentUser) {
+                showNotification('错误', '未找到用户信息');
+                return;
+            }
+            
+            // 更新用户信息
+            document.getElementById('userName').textContent = currentUser.displayName;
+            document.getElementById('userLevel').textContent = `等级: ${currentUser.currentLevel}`;
+            document.getElementById('userPoints').textContent = `积分: ${currentUser.currentPoints}`;
+            
+            // 计算完成的测验数量
+            const history = loadQuizHistory();
+            document.getElementById('quizCompleted').textContent = `测验: ${history.length}`;
+            
+            // 更新头像
+            const avatar = document.getElementById('userAvatar');
+            avatar.textContent = currentUser.displayName.charAt(0);
+            avatar.style.backgroundColor = getRandomColor();
+        }
+        
+        // 渲染测验网格
+        function renderQuizGrid() {
+            const container = document.getElementById('quizGrid');
+            container.innerHTML = '';
+            
+            quizzes.forEach(quiz => {
+                const card = document.createElement('div');
+                card.className = 'quiz-card';
+                card.dataset.id = quiz.id;
+                
+                // 设置学科徽章颜色
+                let subjectClass = '';
+                switch(quiz.subject) {
+                    case '数学':
+                        subjectClass = 'subject-math';
+                        break;
+                    case '语文':
+                        subjectClass = 'subject-chinese';
+                        break;
+                    case '英语':
+                        subjectClass = 'subject-english';
+                        break;
+                    case '科学':
+                        subjectClass = 'subject-science';
+                        break;
+                }
+                
+                // 设置难度徽章
+                let difficultyClass = '';
+                let difficultyText = '';
+                switch(quiz.difficulty) {
+                    case 'easy':
+                        difficultyClass = 'difficulty-easy';
+                        difficultyText = '简单';
+                        break;
+                    case 'medium':
+                        difficultyClass = 'difficulty-medium';
+                        difficultyText = '中等';
+                        break;
+                    case 'hard':
+                        difficultyClass = 'difficulty-hard';
+                        difficultyText = '挑战';
+                        break;
+                }
+                
+                card.innerHTML = `
+                    <div class="quiz-subject ${subjectClass}">
+                        ${quiz.subject}
+                        <span class="quiz-difficulty ${difficultyClass}">${difficultyText}</span>
+                    </div>
+                    <h3 style="font-size: 18px; margin-bottom: 8px;">${quiz.title}</h3>
+                    <p style="font-size: 14px; color: #666; margin-bottom: 15px;">${quiz.description}</p>
+                    <div class="quiz-stats">
+                        <div class="stat">
+                            <i class="fas fa-question-circle"></i>
+                            <span>${quiz.questionCount}题</span>
+                        </div>
+                        <div class="stat">
+                            <i class="fas fa-clock"></i>
+                            <span>${quiz.estimatedTime}分钟</span>
+                        </div>
+                        <div class="stat">
+                            <i class="fas fa-star"></i>
+                            <span>${quiz.rewardPoints}积分</span>
+                        </div>
+                    </div>
+                `;
+                
+                card.addEventListener('click', () => startQuiz(quiz));
+                container.appendChild(card);
+            });
+        }
+        
+        // 开始测验
+        function startQuiz(quiz) {
+            currentQuiz = quiz;
+            currentQuestionIndex = 0;
+            userAnswers = [];
+            quizSeconds = 0;
+            isQuizActive = true;
+            
+            // 激活测验界面
+            document.body.classList.add('quiz-active');
+            
+            // 更新界面
+            updateQuizInterface();
+            
+            // 开始计时器
+            startQuizTimer();
+            
+            showNotification('测验开始', `开始${quiz.title}，加油！`);
+        }
+        
+        // 更新测验界面
+        function updateQuizInterface() {
+            if (!currentQuiz) return;
+            
+            // 更新测验标题
+            document.getElementById('currentQuizTitle').textContent = currentQuiz.title;
+            
+            // 更新问题
+            const question = currentQuiz.questions[currentQuestionIndex];
+            document.getElementById('questionText').textContent = question.text;
+            
+            // 更新选项
+            const optionsContainer = document.getElementById('optionsGrid');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach(option => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                optionElement.dataset.optionId = option.id;
+                
+                // 检查是否已经选择
+                const userAnswer = userAnswers[currentQuestionIndex];
+                if (userAnswer && userAnswer.selectedOption === option.id) {
+                    optionElement.classList.add('selected');
+                }
+                
+                optionElement.innerHTML = `
+                    <div class="option-letter">${option.id}</div>
+                    <div class="option-text">${option.text}</div>
+                `;
+                
+                optionElement.addEventListener('click', () => selectOption(option.id));
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            // 更新进度
+            const progressPercentage = ((currentQuestionIndex + 1) / currentQuiz.questionCount) * 100;
+            document.getElementById('progressFill').style.width = `${progressPercentage}%`;
+            document.getElementById('currentQuestion').textContent = `第${currentQuestionIndex + 1}题`;
+            document.getElementById('progressText').textContent = `${currentQuestionIndex + 1}/${currentQuiz.questionCount}`;
+            
+            // 更新按钮状态
+            document.getElementById('prevBtn').disabled = currentQuestionIndex === 0;
+            
+            if (currentQuestionIndex === currentQuiz.questionCount - 1) {
+                document.getElementById('nextBtn').style.display = 'none';
+                document.getElementById('submitBtn').style.display = 'flex';
+            } else {
+                document.getElementById('nextBtn').style.display = 'flex';
+                document.getElementById('submitBtn').style.display = 'none';
+            }
+        }
+        
+        // 选择选项
+        function selectOption(optionId) {
+            // 移除之前的选择
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            // 添加当前选择
+            const selectedOption = document.querySelector(`.option[data-option-id="${optionId}"]`);
+            if (selectedOption) {
+                selectedOption.classList.add('selected');
+            }
+            
+            // 保存答案
+            userAnswers[currentQuestionIndex] = {
+                selectedOption: optionId,
+                timestamp: Date.now()
+            };
+        }
+        
+        // 上一题
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                updateQuizInterface();
+            }
+        }
+        
+        // 下一题
+        function nextQuestion() {
+            if (currentQuestionIndex < currentQuiz.questionCount - 1) {
+                currentQuestionIndex++;
+                updateQuizInterface();
+            }
+        }
+        
+        // 开始测验计时器
+        function startQuizTimer() {
+            if (quizTimer) clearInterval(quizTimer);
+            
+            quizTimer = setInterval(() => {
+                quizSeconds++;
+                updateTimerDisplay();
+            }, 1000);
+        }
+        
+        // 更新计时器显示
+        function updateTimerDisplay() {
+            const minutes = Math.floor(quizSeconds / 60);
+            const seconds = quizSeconds % 60;
+            document.getElementById('quizTimer').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+        
+        // 提交测验
+        function submitQuiz() {
+            if (!currentQuiz || !isQuizActive) return;
+            
+            // 停止计时器
+            clearInterval(quizTimer);
+            isQuizActive = false;
+            
+            // 计算分数
+            const result = calculateQuizResult();
+            
+            // 显示结果
+            showQuizResult(result);
+            
+            // 保存历史记录
+            saveQuizResult(result);
+            
+            // 更新用户积分和等级
+            updateUserPointsAndLevel(result.pointsEarned);
+            
+            showNotification('测验完成', `获得${result.pointsEarned}积分！`);
+        }
+        
+        // 计算测验结果
+        function calculateQuizResult() {
+            let correctCount = 0;
+            const explanations = [];
+            
+            currentQuiz.questions.forEach((question, index) => {
+                const userAnswer = userAnswers[index];
+                const isCorrect = userAnswer && userAnswer.selectedOption === question.correctAnswer;
+                
+                if (isCorrect) {
+                    correctCount++;
+                }
+                
+                explanations.push({
+                    question: question.text,
+                    userAnswer: userAnswer ? userAnswer.selectedOption : '未回答',
+                    correctAnswer: question.correctAnswer,
+                    explanation: question.explanation,
+                    isCorrect: isCorrect
+                });
+            });
+            
+            const accuracy = (correctCount / currentQuiz.questionCount) * 100;
+            
+            // 计算获得积分：基础奖励 × 正确率系数
+            let pointsEarned = Math.round(currentQuiz.rewardPoints * (accuracy / 100));
+            
+            // 确保至少有1积分
+            pointsEarned = Math.max(1, pointsEarned);
+            
+            return {
+                quizId: currentQuiz.id,
+                quizTitle: currentQuiz.title,
+                correctCount: correctCount,
+                totalQuestions: currentQuiz.questionCount,
+                accuracy: accuracy,
+                pointsEarned: pointsEarned,
+                timeSpent: quizSeconds,
+                date: new Date().toISOString(),
+                explanations: explanations
+            };
+        }
+        
+        // 显示测验结果
+        function showQuizResult(result) {
+            // 激活结果页面
+            document.body.classList.remove('quiz-active');
+            document.body.classList.add('quiz-complete');
+            
+            // 更新结果数据
+            document.getElementById('finalScore').textContent = `${Math.round(result.accuracy)}分`;
+            document.getElementById('correctCount').textContent = result.correctCount;
+            document.getElementById('totalQuestions').textContent = result.totalQuestions;
+            document.getElementById('accuracyRate').textContent = `${Math.round(result.accuracy)}%`;
+            document.getElementById('pointsEarned').textContent = `+${result.pointsEarned}`;
+            
+            // 设置评分消息
+            let scoreMessage = '';
+            if (result.accuracy >= 90) {
+                scoreMessage = '优秀！你做得太棒了！';
+            } else if (result.accuracy >= 70) {
+                scoreMessage = '良好！继续努力！';
+            } else if (result.accuracy >= 50) {
+                scoreMessage = '及格！还有进步空间！';
+            } else {
+                scoreMessage = '加油！多学习多练习！';
+            }
+            document.getElementById('scoreMessage').textContent = scoreMessage;
+            
+            // 更新答案解析
+            const explanationsContainer = document.getElementById('answerExplanations');
+            explanationsContainer.innerHTML = '';
+            
+            result.explanations.forEach((exp, index) => {
+                const expElement = document.createElement('div');
+                expElement.className = 'explanation-item';
+                expElement.style.marginBottom = '15px';
+                expElement.style.padding = '12px';
+                expElement.style.backgroundColor = exp.isCorrect ? 'rgba(0, 204, 102, 0.1)' : 'rgba(255, 51, 102, 0.1)';
+                expElement.style.borderRadius = '8px';
+                expElement.style.borderLeft = `4px solid ${exp.isCorrect ? 'var(--success-green)' : 'var(--danger-red)'}`;
+                
+                expElement.innerHTML = `
+                    <div style="font-weight: bold; margin-bottom: 8px; color: var(--accent-blue);">
+                        第${index + 1}题: ${exp.question}
+                    </div>
+                    <div style="margin-bottom: 5px;">
+                        <span style="color: ${exp.isCorrect ? 'var(--success-green)' : 'var(--danger-red)'}; font-weight: bold;">
+                            ${exp.isCorrect ? '✓' : '✗'} 你的答案: ${exp.userAnswer}
+                        </span>
+                    </div>
+                    <div style="margin-bottom: 5px;">
+                        <span style="color: var(--success-green); font-weight: bold;">
+                            ✓ 正确答案: ${exp.correctAnswer}
+                        </span>
+                    </div>
+                    <div style="font-size: 14px; color: #666;">
+                        ${exp.explanation}
+                    </div>
+                `;
+                
+                explanationsContainer.appendChild(expElement);
+            });
+        }
+        
+        // 保存测验结果
+        function saveQuizResult(result) {
+            const historyKey = `kidlearn_quiz_history_${currentUser.id}`;
+            const history = loadQuizHistory();
+            
+            history.unshift(result);
+            
+            // 只保留最近20条记录
+            if (history.length > 20) {
+                history.pop();
+            }
+            
+            localStorage.setItem(historyKey, JSON.stringify(history));
+            
+            // 更新历史记录显示
+            renderQuizHistory();
+        }
+        
+        // 加载测验历史
+        function loadQuizHistory() {
+            const historyKey = `kidlearn_quiz_history_${currentUser ? currentUser.id : 'guest'}`;
+            const historyJson = localStorage.getItem(historyKey);
+            return historyJson ? JSON.parse(historyJson) : [];
+        }
+        
+        // 渲染测验历史
+        function renderQuizHistory() {
+            const history = loadQuizHistory();
+            const container = document.getElementById('historyList');
+            container.innerHTML = '';
+            
+            if (history.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #999; padding: 20px;">暂无测验记录</p>';
+                return;
+            }
+            
+            history.forEach((record, index) => {
+                const item = document.createElement('div');
+                item.className = 'history-item';
+                
+                // 根据学科选择图标
+                let subjectIcon = 'fa-graduation-cap';
+                let subjectColor = 'var(--primary-blue)';
+                
+                if (record.quizTitle.includes('数学')) {
+                    subjectIcon = 'fa-calculator';
+                    subjectColor = '#FF6B6B';
+                } else if (record.quizTitle.includes('语文')) {
+                    subjectIcon = 'fa-book';
+                    subjectColor = '#4ECDC4';
+                } else if (record.quizTitle.includes('英语')) {
+                    subjectIcon = 'fa-language';
+                    subjectColor = '#FFD166';
+                } else if (record.quizTitle.includes('科学')) {
+                    subjectIcon = 'fa-flask';
+                    subjectColor = '#7B68EE';
+                }
+                
+                // 格式化日期
+                const date = new Date(record.date);
+                const formattedDate = `${date.getMonth() + 1}/${date.getDate()} ${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
+                
+                item.innerHTML = `
+                    <div class="history-content">
+                        <div class="history-icon" style="background-color: ${subjectColor};">
+                            <i class="fas ${subjectIcon}"></i>
+                        </div>
+                        <div class="history-details">
+                            <h4>${record.quizTitle}</h4>
+                            <p>${formattedDate} · ${Math.round(record.accuracy)}%正确率</p>
+                        </div>
+                    </div>
+                    <div class="history-score">+${record.pointsEarned}</div>
+                `;
+                
+                container.appendChild(item);
+            });
+        }
+        
+        // 更新用户积分和等级
+        function updateUserPointsAndLevel(pointsEarned) {
+            // 更新用户积分
+            currentUser.currentPoints += pointsEarned;
+            
+            // 检查是否需要升级
+            const oldLevel = currentUser.currentLevel;
+            let newLevel = oldLevel;
+            
+            for (let i = ultramanLevels.length - 1; i >= 0; i--) {
+                if (currentUser.currentPoints >= ultramanLevels[i].pointsRequired) {
+                    newLevel = ultramanLevels[i].level;
+                    break;
+                }
+            }
+            
+            if (newLevel > oldLevel) {
+                currentUser.currentLevel = newLevel;
+            }
+            
+            // 保存用户数据
+            saveUserData();
+            
+            // 更新界面
+            updateUI();
+        }
+        
+        // 保存用户数据
+        function saveUserData() {
+            // 更新localStorage中的用户数据
+            const usersJson = localStorage.getItem('kidlearn_users');
+            if (usersJson) {
+                const users = JSON.parse(usersJson);
+                const userIndex = users.findIndex(u => u.id === currentUser.id);
+                if (userIndex !== -1) {
+                    users[userIndex] = currentUser;
+                    localStorage.setItem('kidlearn_users', JSON.stringify(users));
+                }
+            }
+            
+            // 更新当前用户
+            localStorage.setItem('kidlearn_current_user', JSON.stringify(currentUser));
+            
+            console.log('用户数据已保存:', currentUser);
+        }
+        
+        // 返回测验列表
+        function backToQuizList() {
+            document.body.classList.remove('quiz-complete');
+            currentQuiz = null;
+        }
+        
+        // 清空测验历史
+        function clearQuizHistory() {
+            if (confirm('确定要清空所有测验历史记录吗？')) {
+                const historyKey = `kidlearn_quiz_history_${currentUser.id}`;
+                localStorage.removeItem(historyKey);
+                renderQuizHistory();
+                showNotification('已清空', '测验历史记录已清空');
+            }
+        }
+        
+        // 显示通知
+        function showNotification(title, message) {
+            const notification = document.getElementById('notification');
+            const notificationTitle = document.getElementById('notificationTitle');
+            const notificationMessage = document.getElementById('notificationMessage');
+            
+            notificationTitle.textContent = title;
+            notificationMessage.textContent = message;
+            
+            notification.classList.add('show');
+            
+            // 3秒后隐藏通知
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        // 生成随机颜色（用于头像背景）
+        function getRandomColor() {
+            const colors = ['#FF6B6B', '#4ECDC4', '#FFD166', '#06D6A0', '#118AB2', '#EF476F', '#7B68EE', '#FF9F1C'];
+            return colors[Math.floor(Math.random() * colors.length)];
+        }
+        
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentsLoaded', init);
+    </script>
+</body>
+</html>

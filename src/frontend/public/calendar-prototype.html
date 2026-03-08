@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>儿童学习打卡日历 - 静态原型</title>
+    <style>
+        /* 奥特曼主题蓝色系 */
+        :root {
+            --primary-blue: #0066cc;
+            --secondary-blue: #3399ff;
+            --light-blue: #99ccff;
+            --accent-blue: #003366;
+            --success-green: #00cc66;
+            --warning-orange: #ff9900;
+            --danger-red: #ff3366;
+            --text-dark: #333333;
+            --text-light: #ffffff;
+            --bg-light: #f5f9ff;
+            --border-color: #cce0ff;
+            --card-shadow: 0 4px 12px rgba(0, 102, 204, 0.1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial Rounded MT Bold', 'Arial', sans-serif;
+        }
+        
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        /* 头部区域 */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+            border-radius: 20px;
+            color: var(--text-light);
+            box-shadow: var(--card-shadow);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo h1 {
+            font-size: 28px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .logo-icon {
+            font-size: 36px;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .user-info {
+            background-color: rgba(255, 255, 255, 0.2);
+            padding: 15px 25px;
+            border-radius: 15px;
+            text-align: right;
+        }
+        
+        .user-name {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .user-stats {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        /* 主要内容区域 */
+        .main-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+        }
+        
+        /* 日历区域 */
+        .calendar-section {
+            background-color: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: var(--card-shadow);
+        }
+        
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        
+        .month-nav {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .nav-btn {
+            background-color: var(--light-blue);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            color: var(--accent-blue);
+            transition: all 0.3s;
+        }
+        
+        .nav-btn:hover {
+            background-color: var(--secondary-blue);
+            color: white;
+        }
+        
+        .current-month {
+            font-size: 26px;
+            font-weight: bold;
+            color: var(--accent-blue);
+        }
+        
+        .weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            margin-bottom: 15px;
+            text-align: center;
+            font-weight: bold;
+            color: var(--primary-blue);
+        }
+        
+        .weekday {
+            padding: 10px;
+        }
+        
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+        }
+        
+        .calendar-day {
+            aspect-ratio: 1;
+            background-color: var(--bg-light);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+            padding: 5px;
+            position: relative;
+        }
+        
+        .calendar-day:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0, 102, 204, 0.15);
+            border-color: var(--secondary-blue);
+        }
+        
+        .day-number {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .day-status {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-top: 5px;
+        }
+        
+        .status-completed {
+            background-color: var(--success-green);
+        }
+        
+        .status-partial {
+            background-color: var(--warning-orange);
+        }
+        
+        .status-pending {
+            background-color: var(--border-color);
+        }
+        
+        .day-active {
+            background-color: var(--light-blue);
+            color: var(--accent-blue);
+        }
+        
+        .day-today {
+            border-color: var(--primary-blue);
+            background-color: var(--secondary-blue);
+            color: white;
+        }
+        
+        .day-empty {
+            visibility: hidden;
+        }
+        
+        /* 学习卡片区域 */
+        .cards-section {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+        
+        .learning-card {
+            background-color: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: var(--card-shadow);
+            transition: all 0.3s;
+        }
+        
+        .learning-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 102, 204, 0.2);
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .subject-title {
+            font-size: 22px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .subject-icon {
+            font-size: 28px;
+        }
+        
+        .status-toggle {
+            background-color: var(--light-blue);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            color: var(--accent-blue);
+            transition: all 0.3s;
+        }
+        
+        .status-toggle:hover {
+            background-color: var(--secondary-blue);
+            color: white;
+        }
+        
+        .card-content {
+            line-height: 1.6;
+            color: #555;
+        }
+        
+        .difficulty-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+        
+        .difficulty-easy {
+            background-color: #e6f7e9;
+            color: var(--success-green);
+        }
+        
+        .difficulty-medium {
+            background-color: #fff7e6;
+            color: var(--warning-orange);
+        }
+        
+        .difficulty-hard {
+            background-color: #ffe6e6;
+            color: var(--danger-red);
+        }
+        
+        /* 学科特定颜色 */
+        .subject-math {
+            border-left: 8px solid #ff3366;
+        }
+        
+        .subject-chinese {
+            border-left: 8px solid #00cc66;
+        }
+        
+        .subject-english {
+            border-left: 8px solid #0066cc;
+        }
+        
+        .subject-science {
+            border-left: 8px solid #9933ff;
+        }
+        
+        /* 底部信息 */
+        .footer {
+            margin-top: 40px;
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            padding: 20px;
+        }
+        
+        .hint-box {
+            background-color: rgba(0, 102, 204, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 900px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .header {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+            
+            .user-info {
+                text-align: center;
+            }
+        }
+        
+        @media (max-width: 600px) {
+            .calendar-grid {
+                gap: 5px;
+            }
+            
+            .calendar-day {
+                border-radius: 8px;
+            }
+            
+            .day-number {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 头部区域 -->
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">🦸</div>
+                <h1>儿童学习打卡日历</h1>
+            </div>
+            <div class="user-info">
+                <div class="user-name" id="userName">加载中...</div>
+                <div class="user-stats">
+                    等级: <span id="userLevel">-</span> | 积分: <span id="userPoints">0</span> | 连续打卡: <span id="userStreak">0</span>天
+                </div>
+            </div>
+        </header>
+        
+        <!-- 主要内容区域 -->
+        <div class="main-content">
+            <!-- 日历区域 -->
+            <section class="calendar-section">
+                <div class="calendar-header">
+                    <div class="month-nav">
+                        <button class="nav-btn" id="prevMonth">←</button>
+                        <button class="nav-btn" id="nextMonth">→</button>
+                    </div>
+                    <h2 class="current-month" id="currentMonth">2026年3月</h2>
+                    <div class="month-nav">
+                        <button class="nav-btn" id="todayBtn">今</button>
+                    </div>
+                </div>
+                
+                <div class="weekdays">
+                    <div class="weekday">日</div>
+                    <div class="weekday">一</div>
+                    <div class="weekday">二</div>
+                    <div class="weekday">三</div>
+                    <div class="weekday">四</div>
+                    <div class="weekday">五</div>
+                    <div class="weekday">六</div>
+                </div>
+                
+                <div class="calendar-grid" id="calendarGrid">
+                    <!-- 日历天数将通过JavaScript动态生成 -->
+                </div>
+            </section>
+            
+            <!-- 学习卡片区域 -->
+            <section class="cards-section">
+                <h2 style="color: var(--accent-blue); margin-bottom: 10px;">今日学习计划</h2>
+                <p style="color: #666; margin-bottom: 20px;">点击卡片标记为完成，自动获得积分奖励！</p>
+                
+                <!-- 数学卡片 -->
+                <div class="learning-card subject-math" id="mathCard">
+                    <div class="card-header">
+                        <div class="subject-title">
+                            <span class="subject-icon">🔢</span>
+                            <span>数学</span>
+                        </div>
+                        <button class="status-toggle" data-subject="math" data-status="pending">标记完成</button>
+                    </div>
+                    <div class="card-content">
+                        <p>今日学习内容：三年级上册乘法与除法综合练习</p>
+                        <ul style="margin-left: 20px; margin-top: 10px;">
+                            <li>两位数乘一位数速算练习</li>
+                            <li>除法竖式计算（带余数）</li>
+                            <li>应用题：购物找零问题</li>
+                        </ul>
+                        <div class="difficulty-badge difficulty-hard">难度: 较高（适配三年级以上）</div>
+                    </div>
+                </div>
+                
+                <!-- 语文卡片 -->
+                <div class="learning-card subject-chinese" id="chineseCard">
+                    <div class="card-header">
+                        <div class="subject-title">
+                            <span class="subject-icon">📚</span>
+                            <span>语文</span>
+                        </div>
+                        <button class="status-toggle" data-subject="chinese" data-status="pending">标记完成</button>
+                    </div>
+                    <div class="card-content">
+                        <p>今日学习内容：上海二年级语文下册 - 古诗朗诵与识字</p>
+                        <ul style="margin-left: 20px; margin-top: 10px;">
+                            <li>朗诵古诗《春晓》并理解诗意</li>
+                            <li>学习15个生字：春、晓、眠、觉、闻...</li>
+                            <li>造句练习：用新学生字造句</li>
+                        </ul>
+                        <div class="difficulty-badge difficulty-medium">难度: 中等（适配上海二年级）</div>
+                    </div>
+                </div>
+                
+                <!-- 英语卡片 -->
+                <div class="learning-card subject-english" id="englishCard">
+                    <div class="card-header">
+                        <div class="subject-title">
+                            <span class="subject-icon">🔤</span>
+                            <span>英语</span>
+                        </div>
+                        <button class="status-toggle" data-subject="english" data-status="pending">标记完成</button>
+                    </div>
+                    <div class="card-content">
+                        <p>今日学习内容：英语单词记忆与发音练习</p>
+                        <ul style="margin-left: 20px; margin-top: 10px;">
+                            <li>学习10个新单词：apple, banana, cat, dog...</li>
+                            <li>跟读发音练习，纠正语音语调</li>
+                            <li>单词拼写游戏</li>
+                        </ul>
+                        <div class="difficulty-badge difficulty-medium">难度: 中等（适配上海二年级）</div>
+                    </div>
+                </div>
+                
+                <!-- 科学卡片 -->
+                <div class="learning-card subject-science" id="scienceCard">
+                    <div class="card-header">
+                        <div class="subject-title">
+                            <span class="subject-icon">🔬</span>
+                            <span>科学</span>
+                        </div>
+                        <button class="status-toggle" data-subject="science" data-status="pending">标记完成</button>
+                    </div>
+                    <div class="card-content">
+                        <p>今日学习内容：二年级科学 - 植物的生长过程</p>
+                        <ul style="margin-left: 20px; margin-top: 10px;">
+                            <li>观察种子发芽的过程</li>
+                            <li>了解植物需要的光、水和空气</li>
+                            <li>动手实验：种植绿豆观察</li>
+                        </ul>
+                        <div class="difficulty-badge difficulty-easy">难度: 简单（适配上海二年级）</div>
+                    </div>
+                </div>
+            </section>
+        </div>
+        
+        <!-- 底部信息 -->
+        <footer class="footer">
+            <p>儿童学习打卡网站 - 静态日历原型 | 奥特曼主题学习激励系统</p>
+            <div class="hint-box">
+                <p><strong>功能说明：</strong>此原型演示日历学习计划核心功能，包含多用户隔离、四大学科学习卡片、完成状态标记等。数据存储在浏览器localStorage中。</p>
+                <p><strong>交互提示：</strong>点击日历日期可查看该日学习记录，点击学科卡片"标记完成"按钮可切换状态并累积积分。</p>
+            </div>
+        </footer>
+    </div>
+    
+    <script>
+        // 当前显示的月份和年份
+        let currentDate = new Date();
+        let currentYear = currentDate.getFullYear();
+        let currentMonth = currentDate.getMonth();
+        
+        // 日历数据存储（模拟多用户隔离）
+        const STORAGE_KEYS = {
+            USERS: 'kidlearn_users',
+            CURRENT_USER: 'kidlearn_current_user',
+            CALENDAR_DATA: (userId) => `kidlearn_calendar_${userId}`
+        };
+        
+        // 初始化函数
+        function init() {
+            loadUserInfo();
+            renderCalendar();
+            setupEventListeners();
+            loadLearningStatus();
+        }
+        
+        // 加载用户信息
+        function loadUserInfo() {
+            try {
+                const userJson = localStorage.getItem(STORAGE_KEYS.CURRENT_USER);
+                if (userJson) {
+                    const user = JSON.parse(userJson);
+                    document.getElementById('userName').textContent = user.displayName || user.username;
+                    document.getElementById('userLevel').textContent = user.currentLevel || 1;
+                    document.getElementById('userPoints').textContent = user.currentPoints || 0;
+                    document.getElementById('userStreak').textContent = user.streakDays || 0;
+                    
+                    // 如果是孩子，显示年级信息
+                    if (user.role === 'child' && user.grade) {
+                        document.getElementById('userName').textContent += ` (${user.grade})`;
+                    }
+                } else {
+                    // 如果没有登录用户，使用默认测试用户
+                    document.getElementById('userName').textContent = '测试用户 (上海二年级)';
+                    document.getElementById('userLevel').textContent = '3';
+                    document.getElementById('userPoints').textContent = '150';
+                    document.getElementById('userStreak').textContent = '7';
+                }
+            } catch (error) {
+                console.error('加载用户信息失败:', error);
+                document.getElementById('userName').textContent = '用户信息加载失败';
+            }
+        }
+        
+        // 渲染日历
+        function renderCalendar() {
+            const calendarGrid = document.getElementById('calendarGrid');
+            calendarGrid.innerHTML = '';
+            
+            // 更新月份标题
+            document.getElementById('currentMonth').textContent = 
+                `${currentYear}年${currentMonth + 1}月`;
+            
+            // 获取当前月份的第一天和最后一天
+            const firstDay = new Date(currentYear, currentMonth, 1);
+            const lastDay = new Date(currentYear, currentMonth + 1, 0);
+            const totalDays = lastDay.getDate();
+            const firstDayOfWeek = firstDay.getDay(); // 0=周日, 1=周一...
+            
+            // 添加上个月的空格
+            for (let i = 0; i < firstDayOfWeek; i++) {
+                const emptyDay = document.createElement('div');
+                emptyDay.className = 'calendar-day day-empty';
+                calendarGrid.appendChild(emptyDay);
+            }
+            
+            // 添加当前月份的每一天
+            const today = new Date();
+            const isCurrentMonth = today.getFullYear() === currentYear && today.getMonth() === currentMonth;
+            
+            for (let day = 1; day <= totalDays; day++) {
+                const dayElement = document.createElement('div');
+                dayElement.className = 'calendar-day';
+                dayElement.dataset.day = day;
+                dayElement.dataset.month = currentMonth;
+                dayElement.dataset.year = currentYear;
+                
+                // 检查是否为今天
+                if (isCurrentMonth && day === today.getDate()) {
+                    dayElement.classList.add('day-today');
+                }
+                
+                // 添加日期数字
+                const dayNumber = document.createElement('div');
+                dayNumber.className = 'day-number';
+                dayNumber.textContent = day;
+                dayElement.appendChild(dayNumber);
+                
+                // 添加状态指示器
+                const statusIndicator = document.createElement('div');
+                statusIndicator.className = 'day-status';
+                
+                // 模拟加载完成状态（实际应从localStorage读取）
+                const status = getDayStatus(day);
+                statusIndicator.classList.add(`status-${status}`);
+                
+                dayElement.appendChild(statusIndicator);
+                
+                // 点击事件
+                dayElement.addEventListener('click', () => {
+                    showDayDetails(day);
+                });
+                
+                calendarGrid.appendChild(dayElement);
+            }
+        }
+        
+        // 获取某天的状态（模拟）
+        function getDayStatus(day) {
+            // 这里应该从localStorage读取用户的日历数据
+            // 现在模拟一些完成状态
+            const today = new Date();
+            const isToday = currentYear === today.getFullYear() && 
+                           currentMonth === today.getMonth() && 
+                           day === today.getDate();
+            
+            if (isToday) {
+                // 检查今天的学习卡片状态
+                const completedCards = getTodayCompletedCards();
+                if (completedCards === 0) return 'pending';
+                if (completedCards === 4) return 'completed';
+                return 'partial';
+            }
+            
+            // 模拟历史数据：1-10号已完成，11-15号部分完成，其他未开始
+            if (day <= 10) return 'completed';
+            if (day <= 15) return 'partial';
+            return 'pending';
+        }
+        
+        // 获取今天已完成的学习卡片数量
+        function getTodayCompletedCards() {
+            let completed = 0;
+            const subjects = ['math', 'chinese', 'english', 'science'];
+            
+            subjects.forEach(subject => {
+                const status = localStorage.getItem(`kidlearn_${subject}_today`);
+                if (status === 'completed') completed++;
+            });
+            
+            return completed;
+        }
+        
+        // 显示日期详情
+        function showDayDetails(day) {
+            const status = getDayStatus(day);
+            let message = '';
+            
+            switch(status) {
+                case 'completed':
+                    message = `${currentMonth + 1}月${day}日：全部学习任务已完成！`;
+                    break;
+                case 'partial':
+                    message = `${currentMonth + 1}月${day}日：部分学习任务已完成。`;
+                    break;
+                case 'pending':
+                    message = `${currentMonth + 1}月${day}日：学习任务尚未开始。`;
+                    break;
+            }
+            
+            alert(`📅 ${currentYear}年${currentMonth + 1}月${day}日\n${message}\n\n点击学科卡片可以标记完成状态，累积积分提升奥特曼等级！`);
+        }
+        
+        // 设置事件监听器
+        function setupEventListeners() {
+            // 月份导航
+            document.getElementById('prevMonth').addEventListener('click', () => {
+                currentMonth--;
+                if (currentMonth < 0) {
+                    currentMonth = 11;
+                    currentYear--;
+                }
+                renderCalendar();
+            });
+            
+            document.getElementById('nextMonth').addEventListener('click', () => {
+                currentMonth++;
+                if (currentMonth > 11) {
+                    currentMonth = 0;
+                    currentYear++;
+                }
+                renderCalendar();
+            });
+            
+            document.getElementById('todayBtn').addEventListener('click', () => {
+                currentDate = new Date();
+                currentYear = currentDate.getFullYear();
+                currentMonth = currentDate.getMonth();
+                renderCalendar();
+            });
+            
+            // 学习卡片状态切换
+            document.querySelectorAll('.status-toggle').forEach(button => {
+                button.addEventListener('click', function() {
+                    const subject = this.dataset.subject;
+                    const currentStatus = this.dataset.status;
+                    const newStatus = currentStatus === 'pending' ? 'completed' : 'pending';
+                    
+                    // 更新按钮状态
+                    this.dataset.status = newStatus;
+                    this.textContent = newStatus === 'completed' ? '已完成 ✓' : '标记完成';
+                    
+                    // 更新本地存储
+                    localStorage.setItem(`kidlearn_${subject}_today`, newStatus);
+                    
+                    // 更新积分和等级（模拟）
+                    if (newStatus === 'completed') {
+                        addPoints(10);
+                    } else {
+                        addPoints(-10);
+                    }
+                    
+                    // 重新渲染日历（更新今天的状态）
+                    renderCalendar();
+                    
+                    // 显示反馈
+                    const subjectNames = {
+                        math: '数学',
+                        chinese: '语文', 
+                        english: '英语',
+                        science: '科学'
+                    };
+                    
+                    const action = newStatus === 'completed' ? '完成' : '取消完成';
+                    alert(`✅ ${subjectNames[subject]}学习任务已${action}！\n获得${newStatus === 'completed' ? '+10' : '-10'}积分`);
+                });
+            });
+        }
+        
+        // 加载学习状态
+        function loadLearningStatus() {
+            const subjects = ['math', 'chinese', 'english', 'science'];
+            
+            subjects.forEach(subject => {
+                const status = localStorage.getItem(`kidlearn_${subject}_today`);
+                const button = document.querySelector(`.status-toggle[data-subject="${subject}"]`);
+                
+                if (status === 'completed' && button) {
+                    button.dataset.status = 'completed';
+                    button.textContent = '已完成 ✓';
+                }
+            });
+        }
+        
+        // 添加积分（模拟）
+        function addPoints(points) {
+            try {
+                const userJson = localStorage.getItem(STORAGE_KEYS.CURRENT_USER);
+                if (userJson) {
+                    const user = JSON.parse(userJson);
+                    user.currentPoints = (user.currentPoints || 0) + points;
+                    
+                    // 更新等级（每100积分升一级）
+                    const newLevel = Math.floor(user.currentPoints / 100) + 1;
+                    user.currentLevel = Math.min(newLevel, 10); // 最高10级
+                    
+                    localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(user));
+                    loadUserInfo();
+                } else {
+                    // 模拟更新显示
+                    const pointsElem = document.getElementById('userPoints');
+                    const levelElem = document.getElementById('userLevel');
+                    let currentPoints = parseInt(pointsElem.textContent) || 0;
+                    currentPoints += points;
+                    
+                    pointsElem.textContent = currentPoints;
+                    const newLevel = Math.floor(currentPoints / 100) + 1;
+                    levelElem.textContent = Math.min(newLevel, 10);
+                }
+            } catch (error) {
+                console.error('更新积分失败:', error);
+            }
+        }
+        
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

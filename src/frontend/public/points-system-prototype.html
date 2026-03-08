@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>儿童学习打卡 - 计时打卡积分系统原型</title>
+    <style>
+        /* 奥特曼主题蓝色系 - 与现有原型一致 */
+        :root {
+            --primary-blue: #0066cc;
+            --secondary-blue: #3399ff;
+            --light-blue: #99ccff;
+            --accent-blue: #003366;
+            --success-green: #00cc66;
+            --warning-orange: #ff9900;
+            --danger-red: #ff3366;
+            --text-dark: #333333;
+            --text-light: #ffffff;
+            --bg-light: #f5f9ff;
+            --border-color: #cce0ff;
+            --card-shadow: 0 4px 12px rgba(0, 102, 204, 0.1);
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial Rounded MT Bold', 'Arial', sans-serif;
+        }
+        
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        /* 头部区域 */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+            border-radius: 16px;
+            color: var(--text-light);
+            box-shadow: var(--card-shadow);
+        }
+        
+        .header-left h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+        
+        .header-left p {
+            color: var(--light-blue);
+            font-size: 16px;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background-color: rgba(255, 255, 255, 0.2);
+            padding: 12px 20px;
+            border-radius: 12px;
+        }
+        
+        .user-avatar {
+            width: 48px;
+            height: 48px;
+            background-color: var(--light-blue);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: var(--primary-blue);
+            font-weight: bold;
+        }
+        
+        .user-details h3 {
+            font-size: 18px;
+            margin-bottom: 4px;
+        }
+        
+        .user-stats {
+            display: flex;
+            gap: 15px;
+            font-size: 14px;
+            color: var(--light-blue);
+        }
+        
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        /* 主要内容区域 - 两栏布局 */
+        .main-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+        }
+        
+        /* 左侧内容区域 */
+        .left-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+        
+        /* 卡片通用样式 */
+        .card {
+            background-color: var(--text-light);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: var(--card-shadow);
+            transition: var(--transition);
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 24px rgba(0, 102, 204, 0.15);
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--border-color);
+        }
+        
+        .card-title {
+            font-size: 22px;
+            color: var(--accent-blue);
+            font-weight: bold;
+        }
+        
+        /* 计时器区域 */
+        .timer-section {
+            text-align: center;
+        }
+        
+        .timer-display {
+            font-size: 72px;
+            font-weight: bold;
+            color: var(--primary-blue);
+            margin: 20px 0;
+            text-shadow: 2px 2px 4px rgba(0, 102, 204, 0.2);
+        }
+        
+        .timer-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-blue);
+            color: var(--text-light);
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--accent-blue);
+            transform: scale(1.05);
+        }
+        
+        .btn-secondary {
+            background-color: var(--light-blue);
+            color: var(--primary-blue);
+        }
+        
+        .btn-secondary:hover {
+            background-color: var(--secondary-blue);
+            color: var(--text-light);
+        }
+        
+        .btn-success {
+            background-color: var(--success-green);
+            color: var(--text-light);
+        }
+        
+        .btn-success:hover {
+            background-color: #00aa55;
+            transform: scale(1.05);
+        }
+        
+        .btn-warning {
+            background-color: var(--warning-orange);
+            color: var(--text-light);
+        }
+        
+        .btn-warning:hover {
+            background-color: #e68a00;
+            transform: scale(1.05);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        
+        /* 学习内容选择区域 */
+        .content-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .content-item {
+            background-color: var(--bg-light);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 15px;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+        }
+        
+        .content-item:hover {
+            border-color: var(--secondary-blue);
+            background-color: var(--light-blue);
+        }
+        
+        .content-item.selected {
+            border-color: var(--success-green);
+            background-color: rgba(0, 204, 102, 0.1);
+        }
+        
+        .difficulty-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        
+        .difficulty-easy {
+            background-color: rgba(0, 204, 102, 0.2);
+            color: var(--success-green);
+        }
+        
+        .difficulty-medium {
+            background-color: rgba(255, 153, 0, 0.2);
+            color: var(--warning-orange);
+        }
+        
+        .difficulty-hard {
+            background-color: rgba(255, 51, 102, 0.2);
+            color: var(--danger-red);
+        }
+        
+        /* 右侧面板 */
+        .right-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+        
+        /* 等级展示区域 */
+        .level-card {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .level-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid var(--secondary-blue);
+        }
+        
+        .level-info h3 {
+            font-size: 22px;
+            color: var(--accent-blue);
+            margin-bottom: 5px;
+        }
+        
+        .level-progress {
+            margin-top: 10px;
+        }
+        
+        .progress-bar {
+            height: 12px;
+            background-color: var(--border-color);
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 5px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-blue), var(--secondary-blue));
+            border-radius: 6px;
+            transition: width 0.5s ease;
+        }
+        
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            color: var(--text-dark);
+        }
+        
+        /* 等级列表 */
+        .levels-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+            padding: 5px;
+        }
+        
+        .level-item {
+            background-color: var(--bg-light);
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+            transition: var(--transition);
+        }
+        
+        .level-item.current {
+            border-color: var(--success-green);
+            background-color: rgba(0, 204, 102, 0.1);
+            transform: scale(1.02);
+        }
+        
+        .level-item.unlocked {
+            border-color: var(--secondary-blue);
+        }
+        
+        .level-item.locked {
+            opacity: 0.6;
+        }
+        
+        .level-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 8px;
+        }
+        
+        .level-name {
+            font-size: 14px;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+        
+        .level-points {
+            font-size: 12px;
+            color: var(--text-dark);
+            opacity: 0.8;
+        }
+        
+        /* 积分历史记录 */
+        .history-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .history-item:last-child {
+            border-bottom: none;
+        }
+        
+        .history-content {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .history-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background-color: var(--light-blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-blue);
+            font-weight: bold;
+        }
+        
+        .history-details h4 {
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+        
+        .history-details p {
+            font-size: 12px;
+            color: var(--text-dark);
+            opacity: 0.7;
+        }
+        
+        .history-points {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--success-green);
+        }
+        
+        /* 消息通知区域 */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+            color: var(--text-light);
+            padding: 16px 24px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 102, 204, 0.3);
+            z-index: 1000;
+            transform: translateX(400px);
+            transition: transform 0.5s ease;
+            max-width: 350px;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        
+        .notification-message {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        /* 升级动画 */
+        .level-up-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 102, 204, 0.8);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.5s ease;
+        }
+        
+        .level-up-animation.show {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .level-up-content {
+            text-align: center;
+            color: var(--text-light);
+            animation: bounce 1s infinite alternate;
+        }
+        
+        .level-up-icon {
+            font-size: 120px;
+            margin-bottom: 20px;
+        }
+        
+        .level-up-title {
+            font-size: 48px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        .level-up-message {
+            font-size: 24px;
+            opacity: 0.9;
+        }
+        
+        @keyframes bounce {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.1); }
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .timer-display {
+                font-size: 56px;
+            }
+            
+            .timer-buttons {
+                flex-wrap: wrap;
+            }
+            
+            .btn {
+                flex: 1;
+                min-width: 140px;
+            }
+            
+            .levels-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .levels-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .timer-display {
+                font-size: 48px;
+            }
+            
+            .header {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+        }
+    </style>
+    <!-- 引入Font Awesome图标 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 头部区域 -->
+        <header class="header">
+            <div class="header-left">
+                <h1><i class="fas fa-robot"></i> 奥特曼学习打卡</h1>
+                <p>计时打卡积分系统 - 解锁奥特曼等级</p>
+            </div>
+            <div class="user-info">
+                <div class="user-avatar" id="userAvatar">?</div>
+                <div class="user-details">
+                    <h3 id="userName">未登录</h3>
+                    <div class="user-stats">
+                        <div class="stat-item">
+                            <i class="fas fa-trophy"></i>
+                            <span id="userLevel">等级: 0</span>
+                        </div>
+                        <div class="stat-item">
+                            <i class="fas fa-star"></i>
+                            <span id="userPoints">积分: 0</span>
+                        </div>
+                        <div class="stat-item">
+                            <i class="fas fa-bolt"></i>
+                            <span id="userStreak">连续打卡: 0天</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+        
+        <!-- 主要内容区域 -->
+        <div class="main-content">
+            <!-- 左侧面板 -->
+            <div class="left-panel">
+                <!-- 计时器卡片 -->
+                <section class="card timer-section">
+                    <div class="card-header">
+                        <h2 class="card-title"><i class="fas fa-clock"></i> 学习计时器</h2>
+                        <div class="timer-status" id="timerStatus">准备开始</div>
+                    </div>
+                    
+                    <div class="timer-display" id="timerDisplay">00:00:00</div>
+                    
+                    <div class="timer-buttons">
+                        <button class="btn btn-primary" id="startBtn" onclick="startTimer()">
+                            <i class="fas fa-play"></i> 开始学习
+                        </button>
+                        <button class="btn btn-secondary" id="pauseBtn" onclick="pauseTimer()" disabled>
+                            <i class="fas fa-pause"></i> 暂停
+                        </button>
+                        <button class="btn btn-success" id="completeBtn" onclick="completeSession()" disabled>
+                            <i class="fas fa-check-circle"></i> 完成打卡
+                        </button>
+                        <button class="btn btn-warning" id="resetBtn" onclick="resetTimer()">
+                            <i class="fas fa-redo"></i> 重置
+                        </button>
+                    </div>
+                    
+                    <div class="timer-info" style="margin-top: 20px; color: #666; font-size: 14px;">
+                        <p><i class="fas fa-info-circle"></i> 提示：选择学习内容后开始计时，完成可获得积分奖励</p>
+                    </div>
+                </section>
+                
+                <!-- 学习内容选择卡片 -->
+                <section class="card">
+                    <div class="card-header">
+                        <h2 class="card-title"><i class="fas fa-book-open"></i> 选择学习内容</h2>
+                        <div class="selected-content" id="selectedContent">未选择</div>
+                    </div>
+                    
+                    <div class="content-grid" id="contentGrid">
+                        <!-- 内容将通过JavaScript动态生成 -->
+                    </div>
+                </section>
+            </div>
+            
+            <!-- 右侧面板 -->
+            <div class="right-panel">
+                <!-- 当前等级卡片 -->
+                <section class="card">
+                    <div class="card-header">
+                        <h2 class="card-title"><i class="fas fa-medal"></i> 当前等级</h2>
+                        <div class="level-badge" id="currentLevelBadge">新手</div>
+                    </div>
+                    
+                    <div class="level-card">
+                        <img src="" alt="奥特曼形象" class="level-avatar" id="currentLevelAvatar">
+                        <div class="level-info">
+                            <h3 id="currentLevelName">奥特曼新手</h3>
+                            <p id="currentLevelDesc">开始你的学习之旅</p>
+                            
+                            <div class="level-progress">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="levelProgressFill" style="width: 0%"></div>
+                                </div>
+                                <div class="progress-text">
+                                    <span id="currentPoints">0</span>
+                                    <span id="nextLevelPoints">/ 100</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- 等级列表卡片 -->
+                <section class="card">
+                    <div class="card-header">
+                        <h2 class="card-title"><i class="fas fa-list-ol"></i> 奥特曼等级</h2>
+                        <div class="levels-count" id="levelsCount">共10级</div>
+                    </div>
+                    
+                    <div class="levels-grid" id="levelsGrid">
+                        <!-- 等级列表将通过JavaScript动态生成 -->
+                    </div>
+                </section>
+                
+                <!-- 积分历史记录卡片 -->
+                <section class="card">
+                    <div class="card-header">
+                        <h2 class="card-title"><i class="fas fa-history"></i> 最近积分记录</h2>
+                        <button class="btn btn-secondary btn-sm" onclick="clearHistory()" style="padding: 6px 12px; font-size: 12px;">
+                            <i class="fas fa-trash"></i> 清空
+                        </button>
+                    </div>
+                    
+                    <div class="history-list" id="historyList">
+                        <!-- 历史记录将通过JavaScript动态生成 -->
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 消息通知 -->
+    <div class="notification" id="notification">
+        <div class="notification-title" id="notificationTitle">通知</div>
+        <div class="notification-message" id="notificationMessage">这是一条通知消息</div>
+    </div>
+    
+    <!-- 升级动画 -->
+    <div class="level-up-animation" id="levelUpAnimation">
+        <div class="level-up-content">
+            <div class="level-up-icon">
+                <i class="fas fa-trophy"></i>
+            </div>
+            <h1 class="level-up-title" id="levelUpTitle">恭喜升级！</h1>
+            <p class="level-up-message" id="levelUpMessage">你已达到新的奥特曼等级</p>
+        </div>
+    </div>
+    
+    <script>
+        // 全局变量
+        let timerInterval = null;
+        let seconds = 0;
+        let isRunning = false;
+        let isPaused = false;
+        let selectedContent = null;
+        let currentUser = null;
+        
+        // 奥特曼等级数据
+        const ultramanLevels = [
+            {
+                level: 1,
+                name: "奥特曼新手",
+                pointsRequired: 0,
+                description: "刚刚开始学习之旅",
+                color: "#99ccff",
+                imageUrl: "https://s.coze.cn/image/nfrdGRJuewE/"
+            },
+            {
+                level: 2,
+                name: "奥特曼学员",
+                pointsRequired: 100,
+                description: "掌握了基础学习技能",
+                color: "#66b3ff",
+                imageUrl: "https://s.coze.cn/image/hndcM_l4iIk/"
+            },
+            {
+                level: 3,
+                name: "奥特曼战士",
+                pointsRequired: 300,
+                description: "能够坚持每天学习",
+                color: "#3399ff",
+                imageUrl: "https://s.coze.cn/image/OvzTVGDOisA/"
+            },
+            {
+                level: 4,
+                name: "奥特曼勇士",
+                pointsRequired: 600,
+                description: "学习习惯已经养成",
+                color: "#0066cc",
+                imageUrl: "https://s.coze.cn/image/VS-7ffp8p3w/"
+            },
+            {
+                level: 5,
+                name: "奥特曼精英",
+                pointsRequired: 1000,
+                description: "学习效率显著提升",
+                color: "#0052a3",
+                imageUrl: "https://s.coze.cn/image/Kb70P8Nyoh8/"
+            },
+            {
+                level: 6,
+                name: "奥特曼队长",
+                pointsRequired: 1500,
+                description: "能够指导他人学习",
+                color: "#003d7a",
+                imageUrl: "https://s.coze.cn/image/ngkRYkAJkhE/"
+            },
+            {
+                level: 7,
+                name: "奥特曼英雄",
+                pointsRequired: 2100,
+                description: "学习成果非常突出",
+                color: "#002952",
+                imageUrl: "https://s.coze.cn/image/U60BXbDg0Ck/"
+            },
+            {
+                level: 8,
+                name: "奥特曼传奇",
+                pointsRequired: 2800,
+                description: "成为学习榜样",
+                color: "#001429",
+                imageUrl: "https://s.coze.cn/image/xUi0ry-7PbM/"
+            },
+            {
+                level: 9,
+                name: "奥特曼王者",
+                pointsRequired: 3600,
+                description: "学习领域的顶尖者",
+                color: "#8B0000",
+                imageUrl: "https://s.coze.cn/image/jqzHVVoASMs/"
+            },
+            {
+                level: 10,
+                name: "奥特曼之神",
+                pointsRequired: 4500,
+                description: "学习大师，无所不能",
+                color: "#FFD700",
+                imageUrl: "https://s.coze.cn/image/vrR-Yr-G5IU/"
+            }
+        ];
+        
+        // 学习内容数据
+        const learningContents = [
+            {
+                id: 1,
+                title: "数学基础练习",
+                subject: "数学",
+                difficulty: "easy",
+                pointsPerMinute: 1,
+                description: "二年级数学基础运算练习",
+                duration: 15
+            },
+            {
+                id: 2,
+                title: "数学进阶挑战",
+                subject: "数学",
+                difficulty: "medium",
+                pointsPerMinute: 2,
+                description: "三年级数学应用题挑战",
+                duration: 20
+            },
+            {
+                id: 3,
+                title: "语文课文朗读",
+                subject: "语文",
+                difficulty: "easy",
+                pointsPerMinute: 1,
+                description: "二年级语文课文朗读与理解",
+                duration: 15
+            },
+            {
+                id: 4,
+                title: "语文写作练习",
+                subject: "语文",
+                difficulty: "medium",
+                pointsPerMinute: 2,
+                description: "看图写话与短文写作",
+                duration: 25
+            },
+            {
+                id: 5,
+                title: "英语单词记忆",
+                subject: "英语",
+                difficulty: "easy",
+                pointsPerMinute: 1,
+                description: "基础英语单词记忆与拼写",
+                duration: 10
+            },
+            {
+                id: 6,
+                title: "英语口语练习",
+                subject: "英语",
+                difficulty: "hard",
+                pointsPerMinute: 3,
+                description: "英语对话与口语表达训练",
+                duration: 20
+            },
+            {
+                id: 7,
+                title: "科学实验观察",
+                subject: "科学",
+                difficulty: "medium",
+                pointsPerMinute: 2,
+                description: "简单科学实验与观察记录",
+                duration: 30
+            },
+            {
+                id: 8,
+            title: "科学知识探索",
+                subject: "科学",
+                difficulty: "hard",
+                pointsPerMinute: 3,
+                description: "科学现象探索与原理学习",
+                duration: 25
+            }
+        ];
+        
+        // 初始化函数
+        function init() {
+            loadCurrentUser();
+            renderContentGrid();
+            renderLevelsGrid();
+            updateUI();
+            loadHistory();
+        }
+        
+        // 加载当前用户
+        function loadCurrentUser() {
+            // 尝试从localStorage获取当前用户
+            const userJson = localStorage.getItem('kidlearn_current_user');
+            if (userJson) {
+                currentUser = JSON.parse(userJson);
+                console.log('当前用户:', currentUser);
+            } else {
+                // 如果没有登录用户，尝试使用模拟用户
+                console.log('未检测到登录用户，使用默认测试用户');
+                const usersJson = localStorage.getItem('kidlearn_users');
+                if (usersJson) {
+                    const users = JSON.parse(usersJson);
+                    // 使用第一个孩子用户
+                    const childUser = users.find(u => u.role === 'child');
+                    if (childUser) {
+                        currentUser = childUser;
+                        // 设置为当前用户
+                        localStorage.setItem('kidlearn_current_user', JSON.stringify(childUser));
+                    }
+                }
+                
+                // 如果还是没有用户，创建测试数据
+                if (!currentUser) {
+                    currentUser = {
+                        id: 'test-child-001',
+                        username: 'testchild',
+                        displayName: '测试小明',
+                        role: 'child',
+                        currentPoints: 150,
+                        currentLevel: 3,
+                        streakDays: 7,
+                        dailyLearningGoal: 30
+                    };
+                    console.log('创建测试用户:', currentUser);
+                }
+            }
+        }
+        
+        // 更新用户界面
+        function updateUI() {
+            if (!currentUser) {
+                showNotification('错误', '未找到用户信息');
+                return;
+            }
+            
+            // 更新用户信息
+            document.getElementById('userName').textContent = currentUser.displayName;
+            document.getElementById('userLevel').textContent = `等级: ${currentUser.currentLevel}`;
+            document.getElementById('userPoints').textContent = `积分: ${currentUser.currentPoints}`;
+            document.getElementById('userStreak').textContent = `连续打卡: ${currentUser.streakDays}天`;
+            
+            // 更新头像
+            const avatar = document.getElementById('userAvatar');
+            avatar.textContent = currentUser.displayName.charAt(0);
+            avatar.style.backgroundColor = getRandomColor();
+            
+            // 更新当前等级信息
+            updateLevelInfo();
+            
+            // 更新历史记录
+            renderHistory();
+        }
+        
+        // 更新等级信息
+        function updateLevelInfo() {
+            const userLevel = Math.min(currentUser.currentLevel, ultramanLevels.length);
+            const currentLevelData = ultramanLevels[userLevel - 1];
+            const nextLevelData = ultramanLevels[userLevel] || ultramanLevels[ultramanLevels.length - 1];
+            
+            // 更新当前等级显示
+            document.getElementById('currentLevelBadge').textContent = `Lv.${userLevel}`;
+            document.getElementById('currentLevelName').textContent = currentLevelData.name;
+            document.getElementById('currentLevelDesc').textContent = currentLevelData.description;
+            
+            // 更新等级图片
+            const avatar = document.getElementById('currentLevelAvatar');
+            avatar.src = currentLevelData.imageUrl;
+            avatar.alt = currentLevelData.name;
+            
+            // 更新进度条
+            const pointsRequiredForNextLevel = nextLevelData.pointsRequired - currentLevelData.pointsRequired;
+            const userPointsBeyondCurrentLevel = currentUser.currentPoints - currentLevelData.pointsRequired;
+            const progressPercentage = Math.min(100, (userPointsBeyondCurrentLevel / pointsRequiredForNextLevel) * 100);
+            
+            document.getElementById('levelProgressFill').style.width = `${progressPercentage}%`;
+            document.getElementById('currentPoints').textContent = currentUser.currentPoints;
+            document.getElementById('nextLevelPoints').textContent = `/ ${nextLevelData.pointsRequired}`;
+            
+            // 更新等级列表高亮
+            updateLevelsGrid();
+        }
+        
+        // 渲染学习内容网格
+        function renderContentGrid() {
+            const container = document.getElementById('contentGrid');
+            container.innerHTML = '';
+            
+            learningContents.forEach(content => {
+                const item = document.createElement('div');
+                item.className = 'content-item';
+                item.dataset.id = content.id;
+                
+                // 设置难度徽章颜色
+                let difficultyClass = '';
+                let difficultyText = '';
+                switch(content.difficulty) {
+                    case 'easy':
+                        difficultyClass = 'difficulty-easy';
+                        difficultyText = '简单';
+                        break;
+                    case 'medium':
+                        difficultyClass = 'difficulty-medium';
+                        difficultyText = '中等';
+                        break;
+                    case 'hard':
+                        difficultyClass = 'difficulty-hard';
+                        difficultyText = '挑战';
+                        break;
+                }
+                
+                item.innerHTML = `
+                    <div class="difficulty-badge ${difficultyClass}">${difficultyText}</div>
+                    <h4>${content.title}</h4>
+                    <p style="font-size: 12px; color: #666; margin: 5px 0;">${content.subject}</p>
+                    <p style="font-size: 11px; color: #888;">${content.description}</p>
+                    <div style="margin-top: 8px; font-size: 12px; color: var(--primary-blue);">
+                        <i class="fas fa-clock"></i> ${content.duration}分钟
+                        <span style="margin-left: 10px;">
+                            <i class="fas fa-star"></i> ${content.pointsPerMinute}分/分钟
+                        </span>
+                    </div>
+                `;
+                
+                item.addEventListener('click', () => selectContent(content));
+                container.appendChild(item);
+            });
+        }
+        
+        // 选择学习内容
+        function selectContent(content) {
+            // 移除之前的选择
+            document.querySelectorAll('.content-item').forEach(item => {
+                item.classList.remove('selected');
+            });
+            
+            // 添加当前选择
+            const selectedItem = document.querySelector(`.content-item[data-id="${content.id}"]`);
+            if (selectedItem) {
+                selectedItem.classList.add('selected');
+            }
+            
+            selectedContent = content;
+            document.getElementById('selectedContent').textContent = content.title;
+            
+            // 启用开始按钮
+            document.getElementById('startBtn').disabled = false;
+            
+            showNotification('已选择', `已选择: ${content.title}`);
+        }
+        
+        // 渲染等级网格
+        function renderLevelsGrid() {
+            const container = document.getElementById('levelsGrid');
+            container.innerHTML = '';
+            
+            ultramanLevels.forEach(level => {
+                const item = document.createElement('div');
+                item.className = 'level-item';
+                item.dataset.level = level.level;
+                
+                let status = 'locked';
+                if (currentUser && currentUser.currentPoints >= level.pointsRequired) {
+                    status = 'unlocked';
+                }
+                if (currentUser && currentUser.currentLevel === level.level) {
+                    status = 'current';
+                }
+                
+                item.classList.add(status);
+                
+                item.innerHTML = `
+                    <img src="${level.imageUrl}" alt="${level.name}" class="level-icon">
+                    <div class="level-name">${level.name}</div>
+                    <div class="level-points">${level.pointsRequired}积分</div>
+                `;
+                
+                container.appendChild(item);
+            });
+        }
+        
+        // 更新等级网格高亮
+        function updateLevelsGrid() {
+            document.querySelectorAll('.level-item').forEach(item => {
+                const level = parseInt(item.dataset.level);
+                item.classList.remove('current', 'unlocked', 'locked');
+                
+                if (currentUser.currentLevel === level) {
+                    item.classList.add('current');
+                } else if (currentUser.currentPoints >= ultramanLevels[level - 1].pointsRequired) {
+                    item.classList.add('unlocked');
+                } else {
+                    item.classList.add('locked');
+                }
+            });
+        }
+        
+        // 开始计时器
+        function startTimer() {
+            if (!selectedContent) {
+                showNotification('提示', '请先选择学习内容');
+                return;
+            }
+            
+            if (isRunning) {
+                return;
+            }
+            
+            isRunning = true;
+            isPaused = false;
+            
+            // 更新按钮状态
+            document.getElementById('startBtn').disabled = true;
+            document.getElementById('pauseBtn').disabled = false;
+            document.getElementById('completeBtn').disabled = false;
+            document.getElementById('resetBtn').disabled = true;
+            
+            // 更新状态
+            document.getElementById('timerStatus').textContent = '学习中...';
+            document.getElementById('timerStatus').style.color = 'var(--success-green)';
+            
+            // 开始计时
+            timerInterval = setInterval(() => {
+                seconds++;
+                updateTimerDisplay();
+            }, 1000);
+            
+            showNotification('开始学习', `开始学习: ${selectedContent.title}`);
+        }
+        
+        // 暂停计时器
+        function pauseTimer() {
+            if (!isRunning || isPaused) {
+                return;
+            }
+            
+            isPaused = true;
+            clearInterval(timerInterval);
+            timerInterval = null;
+            
+            // 更新按钮状态
+            document.getElementById('pauseBtn').innerHTML = '<i class="fas fa-play"></i> 继续';
+            document.getElementById('pauseBtn').onclick = resumeTimer;
+            
+            // 更新状态
+            document.getElementById('timerStatus').textContent = '已暂停';
+            document.getElementById('timerStatus').style.color = 'var(--warning-orange)';
+            
+            showNotification('学习暂停', '计时器已暂停');
+        }
+        
+        // 继续计时器
+        function resumeTimer() {
+            if (!isRunning || !isPaused) {
+                return;
+            }
+            
+            isPaused = false;
+            
+            // 更新按钮状态
+            document.getElementById('pauseBtn').innerHTML = '<i class="fas fa-pause"></i> 暂停';
+            document.getElementById('pauseBtn').onclick = pauseTimer;
+            
+            // 开始计时
+            timerInterval = setInterval(() => {
+                seconds++;
+                updateTimerDisplay();
+            }, 1000);
+            
+            // 更新状态
+            document.getElementById('timerStatus').textContent = '学习中...';
+            document.getElementById('timerStatus').style.color = 'var(--success-green)';
+            
+            showNotification('继续学习', '计时器已恢复');
+        }
+        
+        // 完成学习会话
+        function completeSession() {
+            if (!isRunning) {
+                showNotification('提示', '没有正在进行的计时');
+                return;
+            }
+            
+            // 停止计时器
+            clearInterval(timerInterval);
+            timerInterval = null;
+            isRunning = false;
+            isPaused = false;
+            
+            // 计算积分
+            const minutes = Math.floor(seconds / 60);
+            const pointsEarned = Math.floor(minutes * selectedContent.pointsPerMinute);
+            
+            // 更新用户积分
+            currentUser.currentPoints += pointsEarned;
+            
+            // 检查是否需要升级
+            checkLevelUp();
+            
+            // 保存用户数据
+            saveUserData();
+            
+            // 添加历史记录
+            addHistoryRecord(selectedContent.title, pointsEarned, minutes);
+            
+            // 更新显示
+            updateUI();
+            
+            // 重置计时器
+            resetTimer();
+            
+            // 更新按钮状态
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('pauseBtn').disabled = true;
+            document.getElementById('completeBtn').disabled = true;
+            document.getElementById('resetBtn').disabled = false;
+            
+            // 更新状态
+            document.getElementById('timerStatus').textContent = '已完成';
+            document.getElementById('timerStatus').style.color = 'var(--primary-blue)';
+            
+            showNotification('学习完成', `获得${pointsEarned}积分，学习了${minutes}分钟`);
+        }
+        
+        // 重置计时器
+        function resetTimer() {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            seconds = 0;
+            isRunning = false;
+            isPaused = false;
+            
+            // 更新按钮状态
+            document.getElementById('startBtn').disabled = selectedContent ? false : true;
+            document.getElementById('pauseBtn').disabled = true;
+            document.getElementById('completeBtn').disabled = true;
+            document.getElementById('resetBtn').disabled = false;
+            
+            // 恢复暂停按钮
+            document.getElementById('pauseBtn').innerHTML = '<i class="fas fa-pause"></i> 暂停';
+            document.getElementById('pauseBtn').onclick = pauseTimer;
+            
+            // 更新显示
+            updateTimerDisplay();
+            
+            // 更新状态
+            document.getElementById('timerStatus').textContent = '准备开始';
+            document.getElementById('timerStatus').style.color = 'var(--text-dark)';
+        }
+        
+        // 更新计时器显示
+        function updateTimerDisplay() {
+            const hours = Math.floor(seconds / 3600);
+            const minutes = Math.floor((seconds % 3600) / 60);
+            const secs = seconds % 60;
+            
+            document.getElementById('timerDisplay').textContent = 
+                `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+        
+        // 检查等级提升
+        function checkLevelUp() {
+            const oldLevel = currentUser.currentLevel;
+            let newLevel = oldLevel;
+            
+            // 查找用户当前应该处于的等级
+            for (let i = ultramanLevels.length - 1; i >= 0; i--) {
+                if (currentUser.currentPoints >= ultramanLevels[i].pointsRequired) {
+                    newLevel = ultramanLevels[i].level;
+                    break;
+                }
+            }
+            
+            // 如果等级提升
+            if (newLevel > oldLevel) {
+                currentUser.currentLevel = newLevel;
+                showLevelUpAnimation(oldLevel, newLevel);
+            }
+        }
+        
+        // 显示升级动画
+        function showLevelUpAnimation(oldLevel, newLevel) {
+            const animation = document.getElementById('levelUpAnimation');
+            const title = document.getElementById('levelUpTitle');
+            const message = document.getElementById('levelUpMessage');
+            
+            const newLevelData = ultramanLevels[newLevel - 1];
+            
+            title.textContent = `恭喜升级！`;
+            message.textContent = `从 Lv.${oldLevel} 提升到 Lv.${newLevel}：${newLevelData.name}`;
+            
+            animation.classList.add('show');
+            
+            // 5秒后隐藏动画
+            setTimeout(() => {
+                animation.classList.remove('show');
+            }, 5000);
+            
+            // 同时显示通知
+            showNotification('等级提升', `恭喜升级到 Lv.${newLevel}: ${newLevelData.name}`);
+        }
+        
+        // 保存用户数据
+        function saveUserData() {
+            // 更新localStorage中的用户数据
+            const usersJson = localStorage.getItem('kidlearn_users');
+            if (usersJson) {
+                const users = JSON.parse(usersJson);
+                const userIndex = users.findIndex(u => u.id === currentUser.id);
+                if (userIndex !== -1) {
+                    users[userIndex] = currentUser;
+                    localStorage.setItem('kidlearn_users', JSON.stringify(users));
+                }
+            }
+            
+            // 更新当前用户
+            localStorage.setItem('kidlearn_current_user', JSON.stringify(currentUser));
+            
+            console.log('用户数据已保存:', currentUser);
+        }
+        
+        // 加载历史记录
+        function loadHistory() {
+            const historyKey = `kidlearn_history_${currentUser ? currentUser.id : 'guest'}`;
+            const historyJson = localStorage.getItem(historyKey);
+            return historyJson ? JSON.parse(historyJson) : [];
+        }
+        
+        // 保存历史记录
+        function saveHistory(history) {
+            const historyKey = `kidlearn_history_${currentUser ? currentUser.id : 'guest'}`;
+            localStorage.setItem(historyKey, JSON.stringify(history));
+        }
+        
+        // 添加历史记录
+        function addHistoryRecord(contentTitle, points, minutes) {
+            const history = loadHistory();
+            const record = {
+                id: Date.now(),
+                content: contentTitle,
+                points: points,
+                minutes: minutes,
+                timestamp: new Date().toISOString(),
+                date: new Date().toLocaleDateString('zh-CN'),
+                time: new Date().toLocaleTimeString('zh-CN', {hour: '2-digit', minute:'2-digit'})
+            };
+            
+            history.unshift(record); // 添加到开头
+            
+            // 只保留最近20条记录
+            if (history.length > 20) {
+                history.pop();
+            }
+            
+            saveHistory(history);
+            renderHistory();
+        }
+        
+        // 渲染历史记录
+        function renderHistory() {
+            const history = loadHistory();
+            const container = document.getElementById('historyList');
+            container.innerHTML = '';
+            
+            if (history.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #999; padding: 20px;">暂无学习记录</p>';
+                return;
+            }
+            
+            history.forEach(record => {
+                const item = document.createElement('div');
+                item.className = 'history-item';
+                
+                item.innerHTML = `
+                    <div class="history-content">
+                        <div class="history-icon">
+                            <i class="fas fa-book"></i>
+                        </div>
+                        <div class="history-details">
+                            <h4>${record.content}</h4>
+                            <p>${record.date} ${record.time} · ${record.minutes}分钟</p>
+                        </div>
+                    </div>
+                    <div class="history-points">+${record.points}</div>
+                `;
+                
+                container.appendChild(item);
+            });
+        }
+        
+        // 清空历史记录
+        function clearHistory() {
+            if (confirm('确定要清空所有学习记录吗？')) {
+                const historyKey = `kidlearn_history_${currentUser ? currentUser.id : 'guest'}`;
+                localStorage.removeItem(historyKey);
+                renderHistory();
+                showNotification('已清空', '学习记录已清空');
+            }
+        }
+        
+        // 显示通知
+        function showNotification(title, message) {
+            const notification = document.getElementById('notification');
+            const notificationTitle = document.getElementById('notificationTitle');
+            const notificationMessage = document.getElementById('notificationMessage');
+            
+            notificationTitle.textContent = title;
+            notificationMessage.textContent = message;
+            
+            notification.classList.add('show');
+            
+            // 3秒后隐藏通知
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        // 生成随机颜色（用于头像背景）
+        function getRandomColor() {
+            const colors = ['#FF6B6B', '#4ECDC4', '#FFD166', '#06D6A0', '#118AB2', '#EF476F', '#7B68EE', '#FF9F1C'];
+            return colors[Math.floor(Math.random() * colors.length)];
+        }
+        
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

@@ -1,0 +1,1694 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>儿童学习打卡 - 学习内容管理原型</title>
+    <style>
+        /* 奥特曼主题蓝色系 - 与日历原型一致 */
+        :root {
+            --primary-blue: #0066cc;
+            --secondary-blue: #3399ff;
+            --light-blue: #99ccff;
+            --accent-blue: #003366;
+            --success-green: #00cc66;
+            --warning-orange: #ff9900;
+            --danger-red: #ff3366;
+            --text-dark: #333333;
+            --text-light: #ffffff;
+            --bg-light: #f5f9ff;
+            --border-color: #cce0ff;
+            --card-shadow: 0 4px 12px rgba(0, 102, 204, 0.1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial Rounded MT Bold', 'Arial', sans-serif;
+        }
+        
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        /* 头部区域 */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+        }
+        
+        .header-left h1 {
+            color: var(--text-light);
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+        
+        .header-left p {
+            color: var(--light-blue);
+            font-size: 16px;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background-color: rgba(255, 255, 255, 0.2);
+            padding: 12px 20px;
+            border-radius: 12px;
+        }
+        
+        .user-avatar {
+            width: 48px;
+            height: 48px;
+            background-color: var(--light-blue);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: var(--primary-blue);
+            font-weight: bold;
+        }
+        
+        .user-details h3 {
+            color: var(--text-light);
+            font-size: 18px;
+            margin-bottom: 4px;
+        }
+        
+        .user-stats {
+            display: flex;
+            gap: 15px;
+            font-size: 14px;
+            color: var(--light-blue);
+        }
+        
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        /* 控制面板 */
+        .control-panel {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: white;
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+        }
+        
+        .filter-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .filter-label {
+            font-weight: bold;
+            color: var(--accent-blue);
+        }
+        
+        .filter-btn {
+            padding: 8px 16px;
+            background-color: var(--bg-light);
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--accent-blue);
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .filter-btn:hover {
+            background-color: var(--light-blue);
+        }
+        
+        .filter-btn.active {
+            background-color: var(--primary-blue);
+            color: white;
+            border-color: var(--primary-blue);
+        }
+        
+        .search-box {
+            flex-grow: 1;
+            min-width: 250px;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 16px;
+            color: var(--accent-blue);
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+        }
+        
+        /* 内容区域 */
+        .content-area {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .content-area {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* 内容列表 */
+        .content-list {
+            background-color: white;
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+            padding: 20px;
+            max-height: 700px;
+            overflow-y: auto;
+        }
+        
+        .list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--bg-light);
+        }
+        
+        .list-header h2 {
+            color: var(--accent-blue);
+            font-size: 22px;
+        }
+        
+        .content-count {
+            color: var(--primary-blue);
+            font-weight: bold;
+            font-size: 18px;
+        }
+        
+        .content-items {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .content-item {
+            display: flex;
+            flex-direction: column;
+            padding: 18px;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .content-item:hover {
+            border-color: var(--secondary-blue);
+            box-shadow: 0 6px 16px rgba(0, 102, 204, 0.15);
+            transform: translateY(-2px);
+        }
+        
+        .content-item.active {
+            border-color: var(--primary-blue);
+            background-color: var(--bg-light);
+        }
+        
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .item-title {
+            font-size: 18px;
+            color: var(--accent-blue);
+            font-weight: bold;
+        }
+        
+        .item-subject {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        
+        .math-subject { background-color: #e6f2ff; color: #0066cc; }
+        .chinese-subject { background-color: #fff0e6; color: #cc6600; }
+        .english-subject { background-color: #f0ffe6; color: #66cc00; }
+        .science-subject { background-color: #f0e6ff; color: #6600cc; }
+        
+        .item-meta {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 12px;
+            font-size: 14px;
+            color: var(--text-dark);
+        }
+        
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .difficulty-badge {
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .difficulty-easy { background-color: #e6ffe6; color: #00cc00; }
+        .difficulty-medium { background-color: #fffae6; color: #cc9900; }
+        .difficulty-high { background-color: #ffe6e6; color: #cc0000; }
+        
+        .item-description {
+            color: #666666;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+        
+        .item-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .status-badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .status-not-started { background-color: #f0f0f0; color: #999999; }
+        .status-in-progress { background-color: #fff0cc; color: #cc9900; }
+        .status-completed { background-color: #e6ffe6; color: #00cc00; }
+        
+        .item-duration {
+            font-size: 14px;
+            color: var(--primary-blue);
+            font-weight: bold;
+        }
+        
+        /* 详情面板 */
+        .detail-panel {
+            background-color: white;
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+            padding: 25px;
+            max-height: 700px;
+            overflow-y: auto;
+        }
+        
+        .detail-header {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--bg-light);
+        }
+        
+        .detail-title {
+            font-size: 24px;
+            color: var(--accent-blue);
+            margin-bottom: 10px;
+        }
+        
+        .detail-subject {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        
+        .detail-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .meta-box {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .meta-label {
+            font-size: 14px;
+            color: #999999;
+        }
+        
+        .meta-value {
+            font-size: 18px;
+            color: var(--accent-blue);
+            font-weight: bold;
+        }
+        
+        .detail-section {
+            margin-bottom: 25px;
+        }
+        
+        .section-title {
+            font-size: 20px;
+            color: var(--primary-blue);
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .section-content {
+            line-height: 1.6;
+            color: var(--text-dark);
+        }
+        
+        .knowledge-points {
+            list-style-type: none;
+        }
+        
+        .knowledge-points li {
+            padding: 8px 0;
+            border-bottom: 1px dashed var(--border-color);
+        }
+        
+        .knowledge-points li:last-child {
+            border-bottom: none;
+        }
+        
+        .practice-questions {
+            background-color: var(--bg-light);
+            padding: 18px;
+            border-radius: 12px;
+            border-left: 4px solid var(--secondary-blue);
+        }
+        
+        .question-item {
+            margin-bottom: 15px;
+        }
+        
+        .question-text {
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        
+        /* AI下载占位符 */
+        .ai-download-placeholder {
+            background-color: #f8f9ff;
+            border: 2px dashed var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            margin-top: 25px;
+        }
+        
+        .ai-download-placeholder h3 {
+            color: var(--primary-blue);
+            margin-bottom: 10px;
+        }
+        
+        .ai-download-placeholder p {
+            color: #666666;
+            margin-bottom: 15px;
+        }
+        
+        /* 底部信息 */
+        .footer-info {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: white;
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+            text-align: center;
+            color: #666666;
+            font-size: 14px;
+        }
+        
+        /* 工具类 */
+        .hidden {
+            display: none;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: var(--primary-blue);
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 头部区域 -->
+        <div class="header">
+            <div class="header-left">
+                <h1>学习内容管理</h1>
+                <p>探索四大学科，制定专属学习计划</p>
+            </div>
+            <div class="user-info" id="userInfo">
+                <!-- 用户信息通过JavaScript动态加载 -->
+                <div class="loading">正在加载用户信息...</div>
+            </div>
+        </div>
+        
+        <!-- 控制面板 -->
+        <div class="control-panel">
+            <div class="filter-group">
+                <span class="filter-label">学科:</span>
+                <button class="filter-btn active" data-subject="all">全部</button>
+                <button class="filter-btn" data-subject="math">数学</button>
+                <button class="filter-btn" data-subject="chinese">语文</button>
+                <button class="filter-btn" data-subject="english">英语</button>
+                <button class="filter-btn" data-subject="science">科学</button>
+            </div>
+            
+            <div class="filter-group">
+                <span class="filter-label">难度:</span>
+                <button class="filter-btn active" data-difficulty="all">全部</button>
+                <button class="filter-btn" data-difficulty="easy">简单</button>
+                <button class="filter-btn" data-difficulty="medium">中等</button>
+                <button class="filter-btn" data-difficulty="high">较高</button>
+            </div>
+            
+            <div class="filter-group">
+                <span class="filter-label">状态:</span>
+                <button class="filter-btn active" data-status="all">全部</button>
+                <button class="filter-btn" data-status="not-started">未开始</button>
+                <button class="filter-btn" data-status="in-progress">进行中</button>
+                <button class="filter-btn" data-status="completed">已完成</button>
+            </div>
+            
+            <div class="search-box">
+                <input type="text" class="search-input" id="searchInput" placeholder="搜索学习内容...">
+            </div>
+        </div>
+        
+        <!-- 内容区域 -->
+        <div class="content-area">
+            <!-- 内容列表 -->
+            <div class="content-list">
+                <div class="list-header">
+                    <h2>学习内容列表</h2>
+                    <div class="content-count" id="contentCount">加载中...</div>
+                </div>
+                <div class="content-items" id="contentItems">
+                    <!-- 内容项通过JavaScript动态加载 -->
+                    <div class="loading">正在加载学习内容...</div>
+                </div>
+            </div>
+            
+            <!-- 详情面板 -->
+            <div class="detail-panel">
+                <div class="detail-header">
+                    <h2 class="detail-title" id="detailTitle">选择学习内容查看详情</h2>
+                    <p id="detailSubject" class="hidden"></p>
+                    <div class="detail-meta" id="detailMeta">
+                        <!-- 详细信息通过JavaScript动态加载 -->
+                    </div>
+                </div>
+                
+                <div class="detail-section hidden" id="learningObjectives">
+                    <h3 class="section-title">学习目标</h3>
+                    <div class="section-content" id="learningObjectivesContent"></div>
+                </div>
+                
+                <div class="detail-section hidden" id="knowledgePoints">
+                    <h3 class="section-title">知识点</h3>
+                    <div class="section-content">
+                        <ul class="knowledge-points" id="knowledgePointsList"></ul>
+                    </div>
+                </div>
+                
+                <div class="detail-section hidden" id="practiceQuestions">
+                    <h3 class="section-title">练习题目</h3>
+                    <div class="section-content">
+                        <div class="practice-questions" id="practiceQuestionsContent"></div>
+                    </div>
+                </div>
+                
+                <!-- AI下载占位符 -->
+                <div class="ai-download-placeholder">
+                    <h3>AI智能下载</h3>
+                    <p>未来版本将支持AI智能推荐学习内容，根据学习进度自动下载个性化练习</p>
+                    <p><em>预留接口占位符</em></p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 底部信息 -->
+        <div class="footer-info">
+            <p>© 2026 儿童学习打卡网站 | 静态学习内容管理原型 | 奥特曼主题学习系统</p>
+            <p>当前数据存储在本地浏览器中，清除浏览器数据会丢失记录</p>
+        </div>
+    </div>
+    
+    <script>
+        // 学习内容数据
+        const learningContents = [
+            {
+                id: 'math-001',
+                title: '三位数加法运算',
+                description: '学习三位数加法运算，掌握进位规则，提升计算准确度',
+                subject: 'math',
+                subjectName: '数学',
+                difficulty: 'easy',
+                difficultyName: '简单',
+                duration: 25,
+                learningObjectives: [
+                    '掌握三位数加法基本运算规则',
+                    '理解进位概念并能正确应用',
+                    '能在15分钟内完成10道三位数加法题',
+                    '建立对多位数加法的信心'
+                ],
+                knowledgePoints: [
+                    '数位对齐规则（个位、十位、百位对齐）',
+                    '进位原理：满十进一',
+                    '从个位开始逐位相加',
+                    '进位标记的正确使用'
+                ],
+                practiceQuestions: [
+                    '347 + 189 = ?',
+                    '456 + 278 = ?',
+                    '523 + 397 = ?',
+                    '689 + 415 = ?'
+                ]
+            },
+            {
+                id: 'math-002',
+                title: '三位数减法运算',
+                description: '学习三位数减法运算，掌握退位规则，提升计算准确度',
+                subject: 'math',
+                subjectName: '数学',
+                difficulty: 'easy',
+                difficultyName: '简单',
+                duration: 25,
+                learningObjectives: [
+                    '掌握三位数减法基本运算规则',
+                    '理解退位概念并能正确应用',
+                    '能在15分钟内完成10道三位数减法题',
+                    '建立对多位数减法的信心'
+                ],
+                knowledgePoints: [
+                    '数位对齐规则（个位、十位、百位对齐）',
+                    '退位原理：不够减时向前一位借一当十',
+                    '从个位开始逐位相减',
+                    '退位标记的正确使用'
+                ],
+                practiceQuestions: [
+                    '523 - 267 = ?',
+                    '647 - 389 = ?',
+                    '821 - 456 = ?',
+                    '934 - 578 = ?'
+                ]
+            },
+            {
+                id: 'math-003',
+                title: '乘法表扩展练习',
+                description: '巩固1-9乘法表，提升乘法运算速度和准确度',
+                subject: 'math',
+                subjectName: '数学',
+                difficulty: 'medium',
+                difficultyName: '中等',
+                duration: 30,
+                learningObjectives: [
+                    '熟练掌握1-9乘法口诀',
+                    '能在2秒内回答任意两个1-9数字的乘积',
+                    '理解乘法与加法的关系',
+                    '应用乘法解决简单实际问题'
+                ],
+                knowledgePoints: [
+                    '乘法交换律：a×b = b×a',
+                    '乘法与加法的关系：乘法是相同加数的简便运算',
+                    '乘法表的记忆技巧和规律',
+                    '乘法在生活中的应用场景'
+                ],
+                practiceQuestions: [
+                    '8 × 7 = ?',
+                    '9 × 8 = ?',
+                    '6 × 9 = ?',
+                    '7 × 6 = ?'
+                ]
+            },
+            {
+                id: 'math-004',
+                title: '有余数除法',
+                description: '学习有余数除法，理解商和余数的概念',
+                subject: 'math',
+                subjectName: '数学',
+                difficulty: 'medium',
+                difficultyName: '中等',
+                duration: 35,
+                learningObjectives: [
+                    '理解除法的基本概念和运算规则',
+                    '掌握有余数除法的计算方法',
+                    '理解商和余数的意义',
+                    '能解决简单的有余数除法应用题'
+                ],
+                knowledgePoints: [
+                    '除法与乘法的逆运算关系',
+                    '余数的定义和性质（余数必须小于除数）',
+                    '竖式除法计算步骤',
+                    '有余数除法的验算方法'
+                ],
+                practiceQuestions: [
+                    '37 ÷ 5 = ?（商和余数）',
+                    '48 ÷ 7 = ?（商和余数）',
+                    '65 ÷ 8 = ?（商和余数）',
+                    '92 ÷ 9 = ?（商和余数）'
+                ]
+            },
+            {
+                id: 'math-005',
+                title: '分数概念深化',
+                description: '深入理解分数意义，学习分数大小比较',
+                subject: 'math',
+                subjectName: '数学',
+                difficulty: 'high',
+                difficultyName: '较高',
+                duration: 40,
+                learningObjectives: [
+                    '深入理解分数的意义和表示方法',
+                    '掌握分数大小比较的基本方法',
+                    '理解分数与整体的关系',
+                    '能在实际问题中应用分数概念'
+                ],
+                knowledgePoints: [
+                    '分数的定义：整体被平均分成若干份，表示这样的一份或几份',
+                    '分子和分母的意义',
+                    '同分母分数比较大小的方法',
+                    '分数与1的关系（真分数、假分数）'
+                ],
+                practiceQuestions: [
+                    '1/3 和 1/4 哪个大？为什么？',
+                    '2/5 和 3/5 哪个大？',
+                    '用图形表示 3/4 的意义',
+                    '如果一块蛋糕被平均分成8份，吃了3份，用分数怎么表示？'
+                ]
+            },
+            {
+                id: 'math-006',
+                title: '长方形周长计算',
+                description: '学习长方形周长公式，掌握周长计算方法',
+                subject: 'math',
+                subjectName: '数学',
+                difficulty: 'medium',
+                difficultyName: '中等',
+                duration: 30,
+                learningObjectives: [
+                    '理解周长的概念',
+                    '掌握长方形周长计算公式（周长=2×长+2×宽）',
+                    '能计算给定长宽的长方形周长',
+                    '理解周长在实际生活中的应用'
+                ],
+                knowledgePoints: [
+                    '周长的定义：封闭图形一周的长度',
+                    '长方形特征：对边相等，四个角都是直角',
+                    '长方形周长公式推导',
+                    '周长与面积的区别'
+                ],
+                practiceQuestions: [
+                    '长12cm、宽8cm的长方形，周长是多少？',
+                    '如果一个长方形长15cm，周长是40cm，宽是多少？',
+                    '用图形解释为什么长方形周长公式是2×(长+宽)',
+                    '计算课桌面的周长（假设长60cm，宽40cm）'
+                ]
+            },
+            {
+                id: 'chinese-001',
+                title: '常用汉字认读',
+                description: '认读上海二年级常用汉字，提升识字能力',
+                subject: 'chinese',
+                subjectName: '语文',
+                difficulty: 'easy',
+                difficultyName: '简单',
+                duration: 20,
+                learningObjectives: [
+                    '认识30个上海二年级常用汉字',
+                    '掌握汉字的正确读音',
+                    '理解汉字的基本意思',
+                    '能在句子中识别所学汉字'
+                ],
+                knowledgePoints: [
+                    '汉字的基本结构（左右结构、上下结构等）',
+                    '常见偏旁部首的意义',
+                    '汉字的正确笔顺',
+                    '汉字与拼音的对应关系'
+                ],
+                practiceQuestions: [
+                    '认读汉字：学、校、老、师、同',
+                    '将拼音与汉字连线：xué - 学，xiào - 校',
+                    '找出句子中的错别字：我去学交上课。',
+                    '用所学汉字组词：学（学习）、校（学校）'
+                ]
+            },
+            {
+                id: 'chinese-002',
+                title: '拼音巩固练习',
+                description: '巩固拼音知识，提升拼读准确度',
+                subject: 'chinese',
+                subjectName: '语文',
+                difficulty: 'easy',
+                difficultyName: '简单',
+                duration: 20,
+                learningObjectives: [
+                    '熟练掌握声母、韵母的正确发音',
+                    '能准确拼读音节',
+                    '区分四个声调的正确读法',
+                    '能拼读简单的词语和短句'
+                ],
+                knowledgePoints: [
+                    '23个声母的正确发音',
+                    '24个韵母的正确发音',
+                    '四个声调的标记和读法',
+                    '整体认读音节的特点'
+                ],
+                practiceQuestions: [
+                    '拼读音节：bā, píng, mǎ, fēng',
+                    '区分声调：mā, má, mǎ, mà',
+                    '拼读词语：xué xiào（学校）',
+                    '拼读短句：wǒ shàng xué。（我上学。）'
+                ]
+            },
+            {
+                id: 'chinese-003',
+                title: '简单儿歌朗读',
+                description: '朗读经典儿歌，感受语言韵律美',
+                subject: 'chinese',
+                subjectName: '语文',
+                difficulty: 'easy',
+                difficultyName: '简单',
+                duration: 15,
+                learningObjectives: [
+                    '流利朗读儿歌《小小的船》',
+                    '感受儿歌的语言韵律美',
+                    '理解儿歌的基本意境',
+                    '培养对语文学习的兴趣'
+                ],
+                knowledgePoints: [
+                    '儿歌的特点：节奏明快，语言简练',
+                    '朗读的基本要求：准确、流利、有感情',
+                    '押韵的概念和效果',
+                    '儿歌中的想象和比喻'
+                ],
+                practiceQuestions: [
+                    '朗读儿歌《小小的船》',
+                    '找出儿歌中押韵的字',
+                    '解释"弯弯的月儿小小的船"是什么意思',
+                    '给儿歌配上合适的动作'
+                ]
+            },
+            {
+                id: 'chinese-004',
+                title: '短文阅读理解',
+                description: '阅读简短文章，回答相关问题',
+                subject: 'chinese',
+                subjectName: '语文',
+                difficulty: 'medium',
+                difficultyName: '中等',
+                duration: 25,
+                learningObjectives: [
+                    '能独立阅读100字左右的短文',
+                    '理解短文的主要内容',
+                    '能回答与短文相关的简单问题',
+                    '培养初步的阅读理解能力'
+                ],
+                knowledgePoints: [
+                    '阅读的基本方法：默读、朗读',
+                    '理解文章大意的方法',
+                    '提取关键信息的能力',
+                    '联系上下文理解词语'
+                ],
+                practiceQuestions: [
+                    '阅读短文《春天来了》',
+                    '短文主要讲了什么内容？',
+                    '春天有哪些变化？',
+                    '根据短文内容填空：春天来了，小草___了，花儿___了。'
+                ]
+            },
+            {
+                id: 'chinese-005',
+                title: '句子仿写练习',
+                description: '学习句子结构，进行仿写练习',
+                subject: 'chinese',
+                subjectName: '语文',
+                difficulty: 'medium',
+                difficultyName: '中等',
+                duration: 20,
+                learningObjectives: [
+                    '理解句子的基本结构（主语+谓语）',
+                    '能正确使用"喜欢"造句',
+                    '掌握仿写句子的基本方法',
+                    '培养语言表达能力'
+                ],
+                knowledgePoints: [
+                    '句子的基本成分',
+                    '常见句式结构',
+                    '词语的正确搭配',
+                    '句子的通顺和完整'
+                ],
+                practiceQuestions: [
+                    '用"喜欢"造句',
+                    '仿写句子：我喜欢吃苹果。→ 我喜欢___。',
+                    '将词语连成通顺的句子：小明 / 喜欢 / 看书',
+                    '修改病句：我喜欢吃苹果和。'
+                ]
+            },
+            {
+                id: 'chinese-006',
+                title: '古诗《静夜思》背诵',
+                description: '学习背诵经典古诗《静夜思》',
+                subject: 'chinese',
+                subjectName: '语文',
+                difficulty: 'medium',
+                difficultyName: '中等',
+                duration: 25,
+                learningObjectives: [
+                    '背诵古诗《静夜思》',
+                    '理解古诗的基本意思',
+                    '感受古诗的语言美和意境美',
+                    '了解诗人李白'
+                ],
+                knowledgePoints: [
+                    '古诗的特点：字数固定，讲究押韵',
+                    '《静夜思》的创作背景',
+                    '古诗中的意象：月光、故乡',
+                    '古诗朗读的节奏和韵律'
+                ],
+                practiceQuestions: [
+                    '背诵《静夜思》',
+                    '解释"床前明月光"的意思',
+                    '诗人表达了什么样的感情？',
+                    '给古诗配上合适的插图'
+                ]
+            },
+            {
+                id: 'english-001',
+                title: '学习用品单词',
+                description: '学习常见学习用品英语单词',
+                subject: 'english',
+                subjectName: '英语',
+                difficulty: 'easy',
+                difficultyName: '简单',
+                duration: 20,
+                learningObjectives: [
+                    '掌握8个学习用品英语单词',
+                    '能正确发音和认读',
+                    '能在实际场景中应用',
+                    '建立英语学习兴趣'
+                ],
+                knowledgePoints: [
+                    '学习用品类单词：pen, pencil, book, ruler',
+                    '单词的正确发音技巧',
+                    '单词与实物的对应关系',
+                    '简单句型：This is a pen.'
+                ],
+                practiceQuestions: [
+                    '听音选词：听到/pen/，选择正确的图片',
+                    '单词与图片连线',
+                    '用英语说出教室里的学习用品',
+                    '跟读练习：pen, pencil, book, ruler'
+                ]
+            },
+            {
+                id: 'english-002',
+                title: '课堂常用指令',
+                description: '学习课堂常用英语指令',
+                subject: 'english',
+                subjectName: '英语',
+                difficulty: 'easy',
+                difficultyName: '简单',
+                duration: 15,
+                learningObjectives: [
+                    '掌握5个课堂常用英语指令',
+                    '能听懂并做出相应动作',
+                    '培养英语听力和反应能力',
+                    '适应英语课堂环境'
+                ],
+                knowledgePoints: [
+                    '课堂指令：Stand up, Sit down, Open your book',
+                    '指令与动作的对应关系',
+                    '听力理解的基本技巧',
+                    '课堂英语的实用性'
+                ],
+                practiceQuestions: [
+                    '听指令做动作',
+                    '指令与动作图片连线',
+                    '模仿老师说课堂指令',
+                    '设计简单的英语课堂活动'
+                ]
+            },
+            {
+                id: 'english-003',
+                title: '日常问候用语',
+                description: '学习英语日常问候用语',
+                subject: 'english',
+                subjectName: '英语',
+                difficulty: 'easy',
+                difficultyName: '简单',
+                duration: 15,
+                learningObjectives: [
+                    '掌握3种英语日常问候语',
+                    '能在不同时间使用合适问候语',
+                    '能进行简单的问候对话',
+                    '培养英语交际能力'
+                ],
+                knowledgePoints: [
+                    '问候语：Hello, Good morning, How are you?',
+                    '问候语的使用场合和时间',
+                    '简单回答：I am fine, thank you.',
+                    '问候对话的基本结构'
+                ],
+                practiceQuestions: [
+                    '角色扮演：与同学进行问候对话',
+                    '根据时间选择合适问候语',
+                    '完成对话：A: Good morning. B: ______.',
+                    '设计问候情境卡片'
+                ]
+            },
+            {
+                id: 'english-004',
+                title: '家庭成员称呼',
+                description: '学习英语家庭成员称呼',
+                subject: 'english',
+                subjectName: '英语',
+                difficulty: 'medium',
+                difficultyName: '中等',
+                duration: 25,
+                learningObjectives: [
+                    '掌握6个家庭成员英语称呼',
+                    '能用英语介绍家庭成员',
+                    '理解家庭关系英语表达',
+                    '培养家庭主题英语表达能力'
+                ],
+                knowledgePoints: [
+                    '家庭成员：father, mother, brother, sister',
+                    '家庭关系表达：This is my father.',
+                    '家庭主题相关词汇',
+                    '家庭介绍的简单句型'
+                ],
+                practiceQuestions: [
+                    '用英语介绍自己的家庭成员',
+                    '家庭树连线练习',
+                    '听描述猜家庭成员',
+                    '制作家庭相册英语标签'
+                ]
+            },
+            {
+                id: 'english-005',
+                title: '颜色与数字',
+                description: '学习英语颜色和数字表达',
+                subject: 'english',
+                subjectName: '英语',
+                difficulty: 'medium',
+                difficultyName: '中等',
+                duration: 30,
+                learningObjectives: [
+                    '掌握8种颜色英语表达',
+                    '掌握数字1-12的英语表达',
+                    '能描述物体的颜色和数量',
+                    '培养观察和描述能力'
+                ],
+                knowledgePoints: [
+                    '颜色词汇：red, blue, yellow, green',
+                    '数字1-12的英语表达',
+                    '颜色和数字的组合表达',
+                    '描述物体的基本句型'
+                ],
+                practiceQuestions: [
+                    '听颜色涂色练习',
+                    '数数游戏：用英语数教室里的物品',
+                    '颜色与物品匹配游戏',
+                    '用英语描述：Three red apples.'
+                ]
+            },
+            {
+                id: 'english-006',
+                title: '简单情景对话',
+                description: '学习简单英语情景对话',
+                subject: 'english',
+                subjectName: '英语',
+                difficulty: 'medium',
+                difficultyName: '中等',
+                duration: 25,
+                learningObjectives: [
+                    '掌握3个简单情景对话',
+                    '能在实际情景中应用',
+                    '培养英语口语交际能力',
+                    '建立英语交流信心'
+                ],
+                knowledgePoints: [
+                    '情景对话：问这是什么，问那是什么',
+                    '对话的基本结构：问-答',
+                    '情景语言的实用性',
+                    '对话中的礼貌用语'
+                ],
+                practiceQuestions: [
+                    '角色扮演：问这是什么物品',
+                    '完成对话：A: What\'s this? B: ______.',
+                    '情景卡片对话练习',
+                    '设计简单英语对话剧本'
+                ]
+            },
+            {
+                id: 'science-001',
+                title: '水的特性观察',
+                description: '观察水的特性，了解水的物理性质',
+                subject: 'science',
+                subjectName: '科学',
+                difficulty: 'easy',
+                difficultyName: '简单',
+                duration: 30,
+                learningObjectives: [
+                    '观察水的颜色、形状、流动性',
+                    '了解水的基本物理特性',
+                    '培养观察和描述能力',
+                    '激发对科学现象的好奇心'
+                ],
+                knowledgePoints: [
+                    '水的颜色：无色透明',
+                    '水的形状：没有固定形状，随容器变化',
+                    '水的流动性：液体，可以流动',
+                    '水的重要性：生命之源'
+                ],
+                practiceQuestions: [
+                    '观察一杯水，描述它的颜色和形状',
+                    '实验：将水倒入不同形状的容器',
+                    '讨论：水在我们生活中的用途',
+                    '绘画：画出水的三种状态（冰、水、水蒸气）'
+                ]
+            },
+            {
+                id: 'science-002',
+                title: '位置方向认知',
+                description: '学习前后左右上下等位置方向概念',
+                subject: 'science',
+                subjectName: '科学',
+                difficulty: 'easy',
+                difficultyName: '简单',
+                duration: 20,
+                learningObjectives: [
+                    '掌握前后左右上下等位置概念',
+                    '能正确描述物体的相对位置',
+                    '培养空间感知能力',
+                    '在实际生活中应用位置概念'
+                ],
+                knowledgePoints: [
+                    '相对位置的概念',
+                    '前后左右的判断标准',
+                    '上下位置的关系',
+                    '位置描述的准确性'
+                ],
+                practiceQuestions: [
+                    '描述教室里物品的相对位置',
+                    '听指令摆放物品位置',
+                    '位置关系游戏：我说你做',
+                    '绘制教室位置平面图'
+                ]
+            },
+            {
+                id: 'science-003',
+                title: '力的作用体验',
+                description: '体验推和拉的作用，感受力的方向和效果',
+                subject: 'science',
+                subjectName: '科学',
+                difficulty: 'medium',
+                difficultyName: '中等',
+                duration: 35,
+                learningObjectives: [
+                    '体验推和拉的不同作用',
+                    '感受力的方向和大小对物体的影响',
+                    '理解力是改变物体运动状态的原因',
+                    '培养动手实践能力'
+                ],
+                knowledgePoints: [
+                    '力的概念：推和拉都是力的作用',
+                    '力的方向：向前推，向后拉',
+                    '力的大小：轻推和重推的不同效果',
+                    '力与运动的关系'
+                ],
+                practiceQuestions: [
+                    '实验：用不同大小的力推小车',
+                    '讨论：推和拉在生活中的应用',
+                    '游戏：拔河比赛体验力的作用',
+                    '设计：制作一个需要推或拉才能运动的玩具'
+                ]
+            },
+            {
+                id: 'science-004',
+                title: '动物栖息地认知',
+                description: '了解不同动物的栖息地特点',
+                subject: 'science',
+                subjectName: '科学',
+                difficulty: 'high',
+                difficultyName: '较高',
+                duration: 40,
+                learningObjectives: [
+                    '了解陆地、水域、空中等不同栖息地',
+                    '认识不同动物的适宜栖息环境',
+                    '理解动物与环境的适应关系',
+                    '培养环境保护意识'
+                ],
+                knowledgePoints: [
+                    '栖息地的概念：动物生活的地方',
+                    '不同栖息地的特点：森林、草原、沙漠、海洋',
+                    '动物对栖息地的适应特征',
+                    '栖息地保护的重要性'
+                ],
+                practiceQuestions: [
+                    '将动物与对应栖息地连线',
+                    '讨论：为什么北极熊生活在北极？',
+                    '设计：为喜欢的动物设计一个理想的栖息地',
+                    '调研：了解一种濒危动物的栖息地现状'
+                ]
+            }
+        ];
+        
+        // 用户状态存储键名（与模拟认证系统保持一致）
+        const STORAGE_KEYS = {
+            CURRENT_USER: 'kidlearn_current_user',
+            SESSION_TOKEN: 'kidlearn_session_token',
+            CONTENT_STATUS: 'kidlearn_content_status' // 新增：存储学习内容状态
+        };
+        
+        // 当前过滤状态
+        let currentFilter = {
+            subject: 'all',
+            difficulty: 'all',
+            status: 'all',
+            searchKeyword: ''
+        };
+        
+        // 当前选中的内容ID
+        let selectedContentId = null;
+        
+        // 初始化函数
+        function init() {
+            loadUserInfo();
+            initializeContentStatus();
+            renderContentList();
+            setupEventListeners();
+            showDefaultDetail();
+        }
+        
+        // 加载用户信息
+        function loadUserInfo() {
+            const userInfoElement = document.getElementById('userInfo');
+            const currentUser = getCurrentUser();
+            
+            if (currentUser) {
+                userInfoElement.innerHTML = `
+                    <div class="user-avatar">${currentUser.displayName.charAt(0)}</div>
+                    <div class="user-details">
+                        <h3>${currentUser.displayName}（${currentUser.role === 'parent' ? '家长' : '小朋友'}）</h3>
+                        <div class="user-stats">
+                            <div class="stat-item">
+                                <span>🏆</span>
+                                <span>等级 ${currentUser.currentLevel}</span>
+                            </div>
+                            <div class="stat-item">
+                                <span>⭐</span>
+                                <span>积分 ${currentUser.currentPoints}</span>
+                            </div>
+                            <div class="stat-item">
+                                <span>🔥</span>
+                                <span>连续打卡 ${currentUser.streakDays} 天</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                // 如果没有登录用户，显示测试用户信息
+                userInfoElement.innerHTML = `
+                    <div class="user-avatar">测</div>
+                    <div class="user-details">
+                        <h3>测试用户（小朋友）</h3>
+                        <div class="user-stats">
+                            <div class="stat-item">
+                                <span>🏆</span>
+                                <span>等级 3</span>
+                            </div>
+                            <div class="stat-item">
+                                <span>⭐</span>
+                                <span>积分 150</span>
+                            </div>
+                            <div class="stat-item">
+                                <span>🔥</span>
+                                <span>连续打卡 7 天</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+        
+        // 获取当前登录用户（模拟认证系统）
+        function getCurrentUser() {
+            const userJson = localStorage.getItem(STORAGE_KEYS.CURRENT_USER);
+            return userJson ? JSON.parse(userJson) : null;
+        }
+        
+        // 获取当前用户ID
+        function getCurrentUserId() {
+            const user = getCurrentUser();
+            return user ? user.id : 'test-user';
+        }
+        
+        // 初始化学习内容状态
+        function initializeContentStatus() {
+            const userId = getCurrentUserId();
+            const statusKey = `${STORAGE_KEYS.CONTENT_STATUS}_${userId}`;
+            
+            if (!localStorage.getItem(statusKey)) {
+                // 初始化默认状态：所有内容为"未开始"
+                const defaultStatus = {};
+                learningContents.forEach(content => {
+                    defaultStatus[content.id] = 'not-started';
+                });
+                
+                localStorage.setItem(statusKey, JSON.stringify(defaultStatus));
+            }
+        }
+        
+        // 获取学习内容状态
+        function getContentStatus(contentId) {
+            const userId = getCurrentUserId();
+            const statusKey = `${STORAGE_KEYS.CONTENT_STATUS}_${userId}`;
+            const statusJson = localStorage.getItem(statusKey);
+            
+            if (statusJson) {
+                const status = JSON.parse(statusJson);
+                return status[contentId] || 'not-started';
+            }
+            
+            return 'not-started';
+        }
+        
+        // 更新学习内容状态
+        function updateContentStatus(contentId, newStatus) {
+            const userId = getCurrentUserId();
+            const statusKey = `${STORAGE_KEYS.CONTENT_STATUS}_${userId}`;
+            const statusJson = localStorage.getItem(statusKey);
+            
+            if (statusJson) {
+                const status = JSON.parse(statusJson);
+                status[contentId] = newStatus;
+                localStorage.setItem(statusKey, JSON.stringify(status));
+                
+                // 重新渲染受影响的内容项
+                renderContentItem(contentId);
+                
+                // 如果当前选中的是这个内容，更新详情面板
+                if (selectedContentId === contentId) {
+                    renderContentDetail(contentId);
+                }
+                
+                // 更新内容计数
+                updateContentCount();
+            }
+        }
+        
+        // 获取状态对应的中文名称
+        function getStatusName(status) {
+            const statusMap = {
+                'not-started': '未开始',
+                'in-progress': '进行中',
+                'completed': '已完成'
+            };
+            return statusMap[status] || '未知';
+        }
+        
+        // 获取状态对应的CSS类名
+        function getStatusClass(status) {
+            const classMap = {
+                'not-started': 'status-not-started',
+                'in-progress': 'status-in-progress',
+                'completed': 'status-completed'
+            };
+            return classMap[status] || 'status-not-started';
+        }
+        
+        // 渲染内容列表
+        function renderContentList() {
+            const contentItemsElement = document.getElementById('contentItems');
+            const filteredContents = getFilteredContents();
+            
+            if (filteredContents.length === 0) {
+                contentItemsElement.innerHTML = `
+                    <div class="loading">
+                        <p>没有找到匹配的学习内容</p>
+                        <p>请尝试调整筛选条件或搜索关键词</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let itemsHTML = '';
+            
+            filteredContents.forEach(content => {
+                const status = getContentStatus(content.id);
+                const isActive = selectedContentId === content.id;
+                
+                itemsHTML += `
+                    <div class="content-item ${isActive ? 'active' : ''}" data-id="${content.id}">
+                        <div class="item-header">
+                            <div class="item-title">${content.title}</div>
+                            <div class="item-subject ${content.subject}-subject">${content.subjectName}</div>
+                        </div>
+                        <div class="item-meta">
+                            <div class="meta-item">
+                                <span>📊</span>
+                                <span>难度: <span class="difficulty-badge difficulty-${content.difficulty}">${content.difficultyName}</span></span>
+                            </div>
+                            <div class="meta-item">
+                                <span>⏱️</span>
+                                <span>${content.duration}分钟</span>
+                            </div>
+                        </div>
+                        <div class="item-description">${content.description}</div>
+                        <div class="item-footer">
+                            <div class="status-badge ${getStatusClass(status)}" data-id="${content.id}">
+                                ${getStatusName(status)}
+                            </div>
+                            <div class="item-duration">${content.duration}分钟</div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            contentItemsElement.innerHTML = itemsHTML;
+            
+            // 添加点击事件
+            const contentElements = contentItemsElement.querySelectorAll('.content-item');
+            contentElements.forEach(element => {
+                element.addEventListener('click', function() {
+                    const contentId = this.getAttribute('data-id');
+                    selectContent(contentId);
+                });
+            });
+            
+            // 添加状态切换事件
+            const statusBadges = contentItemsElement.querySelectorAll('.status-badge');
+            statusBadges.forEach(badge => {
+                badge.addEventListener('click', function(event) {
+                    event.stopPropagation(); // 防止触发内容项点击事件
+                    const contentId = this.getAttribute('data-id');
+                    cycleContentStatus(contentId);
+                });
+            });
+            
+            updateContentCount();
+        }
+        
+        // 获取筛选后的内容
+        function getFilteredContents() {
+            return learningContents.filter(content => {
+                // 学科筛选
+                if (currentFilter.subject !== 'all' && content.subject !== currentFilter.subject) {
+                    return false;
+                }
+                
+                // 难度筛选
+                if (currentFilter.difficulty !== 'all' && content.difficulty !== currentFilter.difficulty) {
+                    return false;
+                }
+                
+                // 状态筛选
+                if (currentFilter.status !== 'all') {
+                    const status = getContentStatus(content.id);
+                    if (status !== currentFilter.status) {
+                        return false;
+                    }
+                }
+                
+                // 搜索筛选
+                if (currentFilter.searchKeyword) {
+                    const keyword = currentFilter.searchKeyword.toLowerCase();
+                    const titleMatch = content.title.toLowerCase().includes(keyword);
+                    const descMatch = content.description.toLowerCase().includes(keyword);
+                    const subjectMatch = content.subjectName.toLowerCase().includes(keyword);
+                    
+                    if (!titleMatch && !descMatch && !subjectMatch) {
+                        return false;
+                    }
+                }
+                
+                return true;
+            });
+        }
+        
+        // 更新内容计数
+        function updateContentCount() {
+            const contentCountElement = document.getElementById('contentCount');
+            const filteredContents = getFilteredContents();
+            const totalContents = learningContents.length;
+            
+            contentCountElement.textContent = `${filteredContents.length}/${totalContents}`;
+        }
+        
+        // 重新渲染单个内容项
+        function renderContentItem(contentId) {
+            const content = learningContents.find(c => c.id === contentId);
+            if (!content) return;
+            
+            const status = getContentStatus(contentId);
+            const isActive = selectedContentId === contentId;
+            
+            const itemElement = document.querySelector(`.content-item[data-id="${contentId}"]`);
+            if (itemElement) {
+                itemElement.className = `content-item ${isActive ? 'active' : ''}`;
+                itemElement.innerHTML = `
+                    <div class="item-header">
+                        <div class="item-title">${content.title}</div>
+                        <div class="item-subject ${content.subject}-subject">${content.subjectName}</div>
+                    </div>
+                    <div class="item-meta">
+                        <div class="meta-item">
+                            <span>📊</span>
+                            <span>难度: <span class="difficulty-badge difficulty-${content.difficulty}">${content.difficultyName}</span></span>
+                        </div>
+                        <div class="meta-item">
+                            <span>⏱️</span>
+                            <span>${content.duration}分钟</span>
+                        </div>
+                    </div>
+                    <div class="item-description">${content.description}</div>
+                    <div class="item-footer">
+                        <div class="status-badge ${getStatusClass(status)}" data-id="${content.id}">
+                            ${getStatusName(status)}
+                        </div>
+                        <div class="item-duration">${content.duration}分钟</div>
+                    </div>
+                `;
+                
+                // 重新添加事件
+                itemElement.addEventListener('click', function() {
+                    selectContent(contentId);
+                });
+                
+                const badge = itemElement.querySelector('.status-badge');
+                badge.addEventListener('click', function(event) {
+                    event.stopPropagation();
+                    cycleContentStatus(contentId);
+                });
+            }
+        }
+        
+        // 选择内容
+        function selectContent(contentId) {
+            selectedContentId = contentId;
+            
+            // 更新内容项激活状态
+            const contentElements = document.querySelectorAll('.content-item');
+            contentElements.forEach(element => {
+                if (element.getAttribute('data-id') === contentId) {
+                    element.classList.add('active');
+                } else {
+                    element.classList.remove('active');
+                }
+            });
+            
+            // 渲染详情
+            renderContentDetail(contentId);
+        }
+        
+        // 循环切换内容状态
+        function cycleContentStatus(contentId) {
+            const currentStatus = getContentStatus(contentId);
+            let nextStatus;
+            
+            switch (currentStatus) {
+                case 'not-started':
+                    nextStatus = 'in-progress';
+                    break;
+                case 'in-progress':
+                    nextStatus = 'completed';
+                    break;
+                case 'completed':
+                    nextStatus = 'not-started';
+                    break;
+                default:
+                    nextStatus = 'in-progress';
+            }
+            
+            updateContentStatus(contentId, nextStatus);
+        }
+        
+        // 渲染内容详情
+        function renderContentDetail(contentId) {
+            const content = learningContents.find(c => c.id === contentId);
+            if (!content) return;
+            
+            const status = getContentStatus(contentId);
+            
+            // 更新标题
+            document.getElementById('detailTitle').textContent = content.title;
+            
+            // 更新学科标签
+            const subjectElement = document.getElementById('detailSubject');
+            subjectElement.textContent = content.subjectName;
+            subjectElement.className = `detail-subject ${content.subject}-subject`;
+            subjectElement.classList.remove('hidden');
+            
+            // 更新元数据
+            const detailMetaElement = document.getElementById('detailMeta');
+            detailMetaElement.innerHTML = `
+                <div class="meta-box">
+                    <div class="meta-label">学科</div>
+                    <div class="meta-value">${content.subjectName}</div>
+                </div>
+                <div class="meta-box">
+                    <div class="meta-label">难度</div>
+                    <div class="meta-value">
+                        <span class="difficulty-badge difficulty-${content.difficulty}">${content.difficultyName}</span>
+                    </div>
+                </div>
+                <div class="meta-box">
+                    <div class="meta-label">时长</div>
+                    <div class="meta-value">${content.duration}分钟</div>
+                </div>
+                <div class="meta-box">
+                    <div class="meta-label">状态</div>
+                    <div class="meta-value">
+                        <span class="status-badge ${getStatusClass(status)}">${getStatusName(status)}</span>
+                    </div>
+                </div>
+            `;
+            
+            // 显示学习目标
+            const objectivesElement = document.getElementById('learningObjectives');
+            const objectivesContent = document.getElementById('learningObjectivesContent');
+            objectivesContent.innerHTML = `
+                <ul>
+                    ${content.learningObjectives.map(obj => `<li>${obj}</li>`).join('')}
+                </ul>
+            `;
+            objectivesElement.classList.remove('hidden');
+            
+            // 显示知识点
+            const pointsElement = document.getElementById('knowledgePoints');
+            const pointsList = document.getElementById('knowledgePointsList');
+            pointsList.innerHTML = content.knowledgePoints.map(point => `<li>${point}</li>`).join('');
+            pointsElement.classList.remove('hidden');
+            
+            // 显示练习题目
+            const practiceElement = document.getElementById('practiceQuestions');
+            const practiceContent = document.getElementById('practiceQuestionsContent');
+            practiceContent.innerHTML = content.practiceQuestions.map((question, index) => `
+                <div class="question-item">
+                    <div class="question-text">${index + 1}. ${question}</div>
+                </div>
+            `).join('');
+            practiceElement.classList.remove('hidden');
+        }
+        
+        // 显示默认详情
+        function showDefaultDetail() {
+            document.getElementById('detailTitle').textContent = '选择学习内容查看详情';
+            document.getElementById('detailSubject').classList.add('hidden');
+            document.getElementById('detailMeta').innerHTML = '<p>点击左侧列表中的学习内容，查看详细信息</p>';
+            
+            document.getElementById('learningObjectives').classList.add('hidden');
+            document.getElementById('knowledgePoints').classList.add('hidden');
+            document.getElementById('practiceQuestions').classList.add('hidden');
+        }
+        
+        // 设置事件监听器
+        function setupEventListeners() {
+            // 学科筛选按钮
+            const subjectButtons = document.querySelectorAll('.filter-btn[data-subject]');
+            subjectButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    // 移除其他按钮的active类
+                    subjectButtons.forEach(btn => btn.classList.remove('active'));
+                    // 添加当前按钮的active类
+                    this.classList.add('active');
+                    // 更新筛选状态
+                    currentFilter.subject = this.getAttribute('data-subject');
+                    // 重新渲染列表
+                    renderContentList();
+                });
+            });
+            
+            // 难度筛选按钮
+            const difficultyButtons = document.querySelectorAll('.filter-btn[data-difficulty]');
+            difficultyButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    difficultyButtons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    currentFilter.difficulty = this.getAttribute('data-difficulty');
+                    renderContentList();
+                });
+            });
+            
+            // 状态筛选按钮
+            const statusButtons = document.querySelectorAll('.filter-btn[data-status]');
+            statusButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    statusButtons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    currentFilter.status = this.getAttribute('data-status');
+                    renderContentList();
+                });
+            });
+            
+            // 搜索输入框
+            const searchInput = document.getElementById('searchInput');
+            searchInput.addEventListener('input', function() {
+                currentFilter.searchKeyword = this.value.trim();
+                renderContentList();
+            });
+        }
+        
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

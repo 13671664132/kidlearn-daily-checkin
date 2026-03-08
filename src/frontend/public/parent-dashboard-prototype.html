@@ -1,0 +1,2340 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>儿童学习打卡 - 家长管理后台原型</title>
+    <style>
+        /* 奥特曼主题蓝色系 - 与现有原型一致 */
+        :root {
+            --primary-blue: #0066cc;
+            --secondary-blue: #3399ff;
+            --light-blue: #99ccff;
+            --accent-blue: #003366;
+            --success-green: #00cc66;
+            --warning-orange: #ff9900;
+            --danger-red: #ff3366;
+            --text-dark: #333333;
+            --text-light: #ffffff;
+            --bg-light: #f5f9ff;
+            --border-color: #cce0ff;
+            --card-shadow: 0 4px 12px rgba(0, 102, 204, 0.1);
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial Rounded MT Bold', 'Arial', sans-serif;
+        }
+        
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        /* 头部区域 */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+            border-radius: 16px;
+            color: var(--text-light);
+            box-shadow: var(--card-shadow);
+        }
+        
+        .header-left h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+        
+        .header-left p {
+            color: var(--light-blue);
+            font-size: 16px;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background-color: rgba(255, 255, 255, 0.2);
+            padding: 12px 20px;
+            border-radius: 12px;
+        }
+        
+        .user-avatar {
+            width: 48px;
+            height: 48px;
+            background-color: var(--light-blue);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: var(--primary-blue);
+            font-weight: bold;
+        }
+        
+        .user-details h3 {
+            font-size: 18px;
+            margin-bottom: 4px;
+        }
+        
+        .user-stats {
+            display: flex;
+            gap: 15px;
+            font-size: 14px;
+            color: var(--light-blue);
+        }
+        
+        /* 标签页导航 */
+        .tab-nav {
+            display: flex;
+            background-color: white;
+            border-radius: 12px;
+            padding: 8px;
+            margin-bottom: 30px;
+            box-shadow: var(--card-shadow);
+            overflow-x: auto;
+        }
+        
+        .tab-btn {
+            flex: 1;
+            padding: 15px 20px;
+            border: none;
+            background: none;
+            color: var(--text-dark);
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: var(--transition);
+            white-space: nowrap;
+            min-width: 120px;
+        }
+        
+        .tab-btn:hover {
+            background-color: var(--bg-light);
+        }
+        
+        .tab-btn.active {
+            background-color: var(--primary-blue);
+            color: var(--text-light);
+        }
+        
+        /* 内容区域 */
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* 卡片样式 */
+        .dashboard-card {
+            background-color: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: var(--card-shadow);
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid var(--border-color);
+        }
+        
+        .card-title {
+            font-size: 20px;
+            color: var(--accent-blue);
+            font-weight: bold;
+        }
+        
+        .card-subtitle {
+            color: #666;
+            font-size: 14px;
+            margin-top: 4px;
+        }
+        
+        /* 按钮样式 */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-blue);
+            color: var(--text-light);
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--accent-blue);
+            transform: translateY(-2px);
+        }
+        
+        .btn-success {
+            background-color: var(--success-green);
+            color: var(--text-light);
+        }
+        
+        .btn-danger {
+            background-color: var(--danger-red);
+            color: var(--text-light);
+        }
+        
+        .btn-warning {
+            background-color: var(--warning-orange);
+            color: var(--text-light);
+        }
+        
+        .btn-outline {
+            background-color: transparent;
+            color: var(--primary-blue);
+            border: 2px solid var(--primary-blue);
+        }
+        
+        .btn-outline:hover {
+            background-color: var(--primary-blue);
+            color: var(--text-light);
+        }
+        
+        /* 表单样式 */
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: var(--accent-blue);
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            font-size: 16px;
+            transition: var(--transition);
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
+        }
+        
+        /* 表格样式 */
+        .table-container {
+            overflow-x: auto;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .data-table th {
+            background-color: var(--bg-light);
+            color: var(--accent-blue);
+            text-align: left;
+            padding: 16px;
+            font-weight: bold;
+            border-bottom: 2px solid var(--border-color);
+            white-space: nowrap;
+        }
+        
+        .data-table td {
+            padding: 16px;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+        }
+        
+        .data-table tr:hover {
+            background-color: var(--bg-light);
+        }
+        
+        /* 状态徽章 */
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        
+        .status-active {
+            background-color: rgba(0, 204, 102, 0.1);
+            color: var(--success-green);
+        }
+        
+        .status-inactive {
+            background-color: rgba(255, 51, 102, 0.1);
+            color: var(--danger-red);
+        }
+        
+        /* 进度条 */
+        .progress-bar {
+            height: 12px;
+            background-color: var(--border-color);
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 8px 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background-color: var(--primary-blue);
+            border-radius: 6px;
+            transition: width 0.5s ease;
+        }
+        
+        /* 通知 */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            display: none;
+            max-width: 400px;
+            border-left: 6px solid var(--primary-blue);
+        }
+        
+        .notification.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .notification-title {
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: var(--accent-blue);
+        }
+        
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+            
+            .tab-nav {
+                flex-wrap: wrap;
+            }
+            
+            .tab-btn {
+                min-width: 100px;
+                padding: 12px 16px;
+            }
+        }
+        
+        /* 模态框 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1001;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal.show {
+            display: flex;
+        }
+        
+        .modal-content {
+            background-color: white;
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-title {
+            font-size: 22px;
+            color: var(--accent-blue);
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+        }
+    </style>
+    <!-- Font Awesome图标 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 头部区域 -->
+        <div class="header">
+            <div class="header-left">
+                <h1><i class="fas fa-user-shield"></i> 家长管理后台</h1>
+                <p>管理儿童学习账户，监控学习进度，激励学习成长</p>
+            </div>
+            <div class="user-info">
+                <div class="user-avatar" id="parentAvatar">P</div>
+                <div class="user-details">
+                    <h3 id="parentName">家长用户</h3>
+                    <div class="user-stats">
+                        <span id="childrenCount">0个孩子</span>
+                        <span id="lastLogin">刚刚登录</span>
+                    </div>
+                </div>
+                <button class="btn btn-outline" id="logoutBtn">
+                    <i class="fas fa-sign-out-alt"></i> 退出
+                </button>
+            </div>
+        </div>
+        
+        <!-- 标签页导航 -->
+        <div class="tab-nav">
+            <button class="tab-btn active" data-tab="dashboard">
+                <i class="fas fa-home"></i> 仪表板
+            </button>
+            <button class="tab-btn" data-tab="children">
+                <i class="fas fa-child"></i> 儿童账户管理
+            </button>
+            <button class="tab-btn" data-tab="progress">
+                <i class="fas fa-chart-line"></i> 学习进度监控
+            </button>
+            <button class="tab-btn" data-tab="points">
+                <i class="fas fa-coins"></i> 积分管理
+            </button>
+            <button class="tab-btn" data-tab="settings">
+                <i class="fas fa-cog"></i> 设置
+            </button>
+        </div>
+        
+        <!-- 仪表板内容 -->
+        <div class="tab-content active" id="dashboard-tab">
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">家庭学习概况</h2>
+                        <p class="card-subtitle">所有儿童账户的学习情况汇总</p>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-outline" id="refreshDashboard">
+                            <i class="fas fa-sync-alt"></i> 刷新
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 30px;">
+                    <div class="stat-card" style="background: linear-gradient(135deg, #f5f9ff, #e6f0ff); padding: 20px; border-radius: 12px;">
+                        <div style="display: flex; align-items: center; gap: 15px;">
+                            <div style="width: 60px; height: 60px; background-color: var(--primary-blue); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                                <i class="fas fa-child" style="font-size: 24px; color: white;"></i>
+                            </div>
+                            <div>
+                                <h3 style="font-size: 32px; color: var(--accent-blue); margin: 0;" id="totalChildren">0</h3>
+                                <p style="color: #666; margin: 5px 0 0 0;">儿童账户</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card" style="background: linear-gradient(135deg, #f5f9ff, #e6f0ff); padding: 20px; border-radius: 12px;">
+                        <div style="display: flex; align-items: center; gap: 15px;">
+                            <div style="width: 60px; height: 60px; background-color: var(--success-green); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                                <i class="fas fa-coins" style="font-size: 24px; color: white;"></i>
+                            </div>
+                            <div>
+                                <h3 style="font-size: 32px; color: var(--accent-blue); margin: 0;" id="totalPoints">0</h3>
+                                <p style="color: #666; margin: 5px 0 0 0;">家庭总积分</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card" style="background: linear-gradient(135deg, #f5f9ff, #e6f0ff); padding: 20px; border-radius: 12px;">
+                        <div style="display: flex; align-items: center; gap: 15px;">
+                            <div style="width: 60px; height: 60px; background-color: var(--warning-orange); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                                <i class="fas fa-clock" style="font-size: 24px; color: white;"></i>
+                            </div>
+                            <div>
+                                <h3 style="font-size: 32px; color: var(--accent-blue); margin: 0;" id="totalLearningTime">0</h3>
+                                <p style="color: #666; margin: 5px 0 0 0;">今日总学习时长(分钟)</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card" style="background: linear-gradient(135deg, #f5f9ff, #e6f0ff); padding: 20px; border-radius: 12px;">
+                        <div style="display: flex; align-items: center; gap: 15px;">
+                            <div style="width: 60px; height: 60px; background-color: var(--danger-red); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                                <i class="fas fa-calendar-check" style="font-size: 24px; color: white;"></i>
+                            </div>
+                            <div>
+                                <h3 style="font-size: 32px; color: var(--accent-blue); margin: 0;" id="totalCompletedDays">0</h3>
+                                <p style="color: #666; margin: 5px 0 0 0;">总打卡天数</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 style="margin-bottom: 20px; color: var(--accent-blue);">儿童账户列表</h3>
+                    <div class="table-container">
+                        <table class="data-table" id="childrenSummaryTable">
+                            <thead>
+                                <tr>
+                                    <th>姓名</th>
+                                    <th>年级</th>
+                                    <th>当前等级</th>
+                                    <th>总积分</th>
+                                    <th>今日学习时长</th>
+                                    <th>连续打卡</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="childrenSummaryBody">
+                                <!-- 儿童数据将在此动态填充 -->
+                                <tr>
+                                    <td colspan="7" style="text-align: center; padding: 40px; color: #999;">
+                                        <i class="fas fa-child" style="font-size: 48px; margin-bottom: 20px; display: block; opacity: 0.3;"></i>
+                                        <p>暂无儿童账户，请点击"儿童账户管理"标签添加孩子</p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">今日活动</h2>
+                        <p class="card-subtitle">孩子们今天的学习活动记录</p>
+                    </div>
+                </div>
+                
+                <div id="todayActivityList">
+                    <div style="text-align: center; padding: 30px; color: #999;">
+                        <i class="fas fa-clock" style="font-size: 48px; margin-bottom: 20px; display: block; opacity: 0.3;"></i>
+                        <p>今日暂无学习活动记录</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 儿童账户管理内容 -->
+        <div class="tab-content" id="children-tab">
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">儿童账户管理</h2>
+                        <p class="card-subtitle">添加、编辑或删除儿童学习账户</p>
+                    </div>
+                    <button class="btn btn-primary" id="addChildBtn">
+                        <i class="fas fa-plus"></i> 添加儿童账户
+                    </button>
+                </div>
+                
+                <div class="table-container">
+                    <table class="data-table" id="childrenTable">
+                        <thead>
+                            <tr>
+                                <th>头像</th>
+                                <th>姓名</th>
+                                <th>用户名</th>
+                                <th>年级</th>
+                                <th>年龄</th>
+                                <th>当前等级</th>
+                                <th>总积分</th>
+                                <th>连续打卡</th>
+                                <th>创建时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="childrenTableBody">
+                            <!-- 儿童数据将在此动态填充 -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 学习进度监控内容 -->
+        <div class="tab-content" id="progress-tab">
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">学习进度监控</h2>
+                        <p class="card-subtitle">查看每个孩子的详细学习进度</p>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-outline" id="refreshProgress">
+                            <i class="fas fa-sync-alt"></i> 刷新数据
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">选择儿童账户</label>
+                    <select class="form-control" id="childSelectProgress">
+                        <option value="">请先选择儿童账户</option>
+                    </select>
+                </div>
+                
+                <div id="progressDetails" style="display: none;">
+                    <div class="progress-section" style="margin-bottom: 30px;">
+                        <h3 style="margin-bottom: 15px; color: var(--accent-blue);">日历学习完成情况</h3>
+                        <div id="calendarProgress">
+                            <div style="text-align: center; padding: 20px; color: #999;">
+                                <i class="fas fa-spinner fa-spin"></i> 加载中...
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="progress-section" style="margin-bottom: 30px;">
+                        <h3 style="margin-bottom: 15px; color: var(--accent-blue);">英语单词本掌握进度</h3>
+                        <div id="vocabularyProgress">
+                            <div style="text-align: center; padding: 20px; color: #999;">
+                                <i class="fas fa-spinner fa-spin"></i> 加载中...
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="progress-section">
+                        <h3 style="margin-bottom: 15px; color: var(--accent-blue);">积分获取历史</h3>
+                        <div id="pointsHistory">
+                            <div style="text-align: center; padding: 20px; color: #999;">
+                                <i class="fas fa-spinner fa-spin"></i> 加载中...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 积分管理内容 -->
+        <div class="tab-content" id="points-tab">
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">积分管理</h2>
+                        <p class="card-subtitle">手动扣除积分，管理奖励与惩罚</p>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">选择儿童账户</label>
+                    <select class="form-control" id="childSelectPoints">
+                        <option value="">请先选择儿童账户</option>
+                    </select>
+                </div>
+                
+                <div id="pointsInfo" style="display: none;">
+                    <div class="current-points-info" style="background: linear-gradient(135deg, #f5f9ff, #e6f0ff); padding: 20px; border-radius: 12px; margin-bottom: 30px;">
+                        <h3 style="margin-bottom: 10px; color: var(--accent-blue);" id="childNamePoints">儿童姓名</h3>
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <p style="color: #666; margin-bottom: 5px;">当前积分</p>
+                                <h2 style="font-size: 36px; color: var(--primary-blue); margin: 0;" id="currentPointsValue">0</h2>
+                            </div>
+                            <div>
+                                <p style="color: #666; margin-bottom: 5px;">当前等级</p>
+                                <h2 style="font-size: 36px; color: var(--primary-blue); margin: 0;" id="currentLevelValue">Lv.1</h2>
+                            </div>
+                            <div>
+                                <p style="color: #666; margin-bottom: 5px;">连续打卡</p>
+                                <h2 style="font-size: 36px; color: var(--primary-blue); margin: 0;" id="currentStreakValue">0天</h2>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="deduct-points-section">
+                        <h3 style="margin-bottom: 20px; color: var(--accent-blue);">扣除积分</h3>
+                        <div class="form-group">
+                            <label class="form-label">扣除积分数量</label>
+                            <input type="number" class="form-control" id="deductAmount" min="1" max="1000" value="10">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">扣除理由</label>
+                            <select class="form-control" id="deductReason">
+                                <option value="学习态度不认真">学习态度不认真</option>
+                                <option value="未按时完成作业">未按时完成作业</option>
+                                <option value="学习时间不足">学习时间不足</option>
+                                <option value="其他">其他</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group" id="customReasonContainer" style="display: none;">
+                            <label class="form-label">自定义理由</label>
+                            <input type="text" class="form-control" id="customReason" placeholder="请输入扣除积分的具体原因">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">备注说明（可选）</label>
+                            <textarea class="form-control" id="deductNotes" rows="3" placeholder="可在此添加更多说明"></textarea>
+                        </div>
+                        
+                        <button class="btn btn-danger" id="deductPointsBtn">
+                            <i class="fas fa-minus-circle"></i> 确认扣除积分
+                        </button>
+                    </div>
+                    
+                    <div class="points-history-section" style="margin-top: 40px;">
+                        <h3 style="margin-bottom: 20px; color: var(--accent-blue);">积分扣除历史</h3>
+                        <div class="table-container">
+                            <table class="data-table" id="deductionHistoryTable">
+                                <thead>
+                                    <tr>
+                                        <th>日期</th>
+                                        <th>扣除积分</th>
+                                        <th>理由</th>
+                                        <th>备注</th>
+                                        <th>操作人</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="deductionHistoryBody">
+                                    <!-- 扣除历史将在此动态填充 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 设置内容 -->
+        <div class="tab-content" id="settings-tab">
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">家长账户设置</h2>
+                        <p class="card-subtitle">管理您的账户信息和安全设置</p>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">家长姓名</label>
+                    <input type="text" class="form-control" id="parentDisplayName" value="">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">邮箱地址</label>
+                    <input type="email" class="form-control" id="parentEmail" value="">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">每日学习目标（分钟）</label>
+                    <input type="number" class="form-control" id="parentLearningGoal" min="10" max="180" value="60">
+                    <small style="color: #666; display: block; margin-top: 5px;">设置您希望每个孩子每日完成的学习时长</small>
+                </div>
+                
+                <button class="btn btn-primary" id="saveSettingsBtn">
+                    <i class="fas fa-save"></i> 保存设置
+                </button>
+                
+                <div style="margin-top: 40px; padding-top: 20px; border-top: 2px solid var(--border-color);">
+                    <h3 style="margin-bottom: 20px; color: var(--accent-blue);">安全设置</h3>
+                    <button class="btn btn-warning" id="changePasswordBtn">
+                        <i class="fas fa-key"></i> 修改密码
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 通知容器 -->
+    <div class="notification" id="notification">
+        <div class="notification-title" id="notificationTitle">通知标题</div>
+        <div id="notificationMessage">通知内容</div>
+    </div>
+    
+    <!-- 添加儿童账户模态框 -->
+    <div class="modal" id="addChildModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">添加儿童账户</h2>
+                <button class="modal-close" id="closeAddChildModal">&times;</button>
+            </div>
+            
+            <form id="addChildForm">
+                <div class="form-group">
+                    <label class="form-label">儿童姓名 *</label>
+                    <input type="text" class="form-control" id="childName" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">用户名 *</label>
+                    <input type="text" class="form-control" id="childUsername" required>
+                    <small style="color: #666; display: block; margin-top: 5px;">孩子登录时使用的用户名</small>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">密码 *</label>
+                    <input type="password" class="form-control" id="childPassword" required>
+                    <small style="color: #666; display: block; margin-top: 5px;">孩子登录时使用的密码</small>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">年级 *</label>
+                    <select class="form-control" id="childGrade" required>
+                        <option value="">请选择年级</option>
+                        <option value="上海一年级">上海一年级</option>
+                        <option value="上海二年级">上海二年级</option>
+                        <option value="上海三年级">上海三年级</option>
+                        <option value="上海四年级">上海四年级</option>
+                        <option value="上海五年级">上海五年级</option>
+                        <option value="其他年级">其他年级</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">年龄</label>
+                    <input type="number" class="form-control" id="childAge" min="3" max="18" value="8">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">头像选择</label>
+                    <div style="display: flex; gap: 15px; flex-wrap: wrap; margin-top: 10px;" id="avatarSelection">
+                        <!-- 头像选项将通过JavaScript动态生成 -->
+                    </div>
+                    <input type="hidden" id="selectedAvatar" value="">
+                </div>
+                
+                <div style="display: flex; gap: 15px; margin-top: 30px;">
+                    <button type="button" class="btn btn-outline" id="cancelAddChild">取消</button>
+                    <button type="submit" class="btn btn-primary">添加账户</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- 修改密码模态框 -->
+    <div class="modal" id="changePasswordModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">修改密码</h2>
+                <button class="modal-close" id="closeChangePasswordModal">&times;</button>
+            </div>
+            
+            <form id="changePasswordForm">
+                <div class="form-group">
+                    <label class="form-label">当前密码 *</label>
+                    <input type="password" class="form-control" id="currentPassword" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">新密码 *</label>
+                    <input type="password" class="form-control" id="newPassword" required>
+                    <small style="color: #666; display: block; margin-top: 5px;">密码长度至少6位</small>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">确认新密码 *</label>
+                    <input type="password" class="form-control" id="confirmPassword" required>
+                </div>
+                
+                <div style="display: flex; gap: 15px; margin-top: 30px;">
+                    <button type="button" class="btn btn-outline" id="cancelChangePassword">取消</button>
+                    <button type="submit" class="btn btn-primary">修改密码</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        // 全局变量
+        let currentUser = null;
+        let childrenList = [];
+        const STORAGE_KEYS = {
+            USERS: 'kidlearn_users',
+            CURRENT_USER: 'kidlearn_current_user',
+            SESSION_TOKEN: 'kidlearn_session_token',
+            DEDUCTION_HISTORY: (parentId) => `kidlearn_deduction_history_${parentId}`
+        };
+        
+        // 奥特曼等级数据（与积分系统原型保持一致）
+        const ULTRAMAN_LEVELS = [
+            { level: 1, name: "初代奥特曼", pointsRequired: 0, color: "#0066cc" },
+            { level: 2, name: "赛文奥特曼", pointsRequired: 100, color: "#3399ff" },
+            { level: 3, name: "杰克奥特曼", pointsRequired: 200, color: "#66ccff" },
+            { level: 4, name: "艾斯奥特曼", pointsRequired: 400, color: "#99ccff" },
+            { level: 5, name: "泰罗奥特曼", pointsRequired: 700, color: "#00cc66" },
+            { level: 6, name: "雷欧奥特曼", pointsRequired: 1100, color: "#ff9900" },
+            { level: 7, name: "爱迪奥特曼", pointsRequired: 1600, color: "#ff3366" },
+            { level: 8, name: "迪迦奥特曼", pointsRequired: 2200, color: "#9966ff" },
+            { level: 9, name: "戴拿奥特曼", pointsRequired: 3000, color: "#ffcc00" },
+            { level: 10, name: "奥特曼之神", pointsRequired: 4500, color: "#ffd700" }
+        ];
+        
+        // 初始化函数
+        function init() {
+            loadCurrentUser();
+            setupEventListeners();
+            loadChildrenData();
+            updateDashboard();
+            setupAvatars();
+        }
+        
+        // 加载当前用户
+        function loadCurrentUser() {
+            try {
+                const userJson = localStorage.getItem(STORAGE_KEYS.CURRENT_USER);
+                if (userJson) {
+                    currentUser = JSON.parse(userJson);
+                    
+                    // 确保当前用户是家长
+                    if (currentUser.role !== 'parent') {
+                        showNotification('访问限制', '只有家长用户可以访问管理后台');
+                        // 模拟重定向到登录页面
+                        setTimeout(() => {
+                            window.location.href = 'index.html';
+                        }, 2000);
+                        return;
+                    }
+                    
+                    updateParentUI();
+                } else {
+                    // 如果没有登录用户，使用默认测试家长用户
+                    console.log('未检测到登录用户，使用默认测试家长');
+                    const usersJson = localStorage.getItem(STORAGE_KEYS.USERS);
+                    if (usersJson) {
+                        const users = JSON.parse(usersJson);
+                        const parentUser = users.find(u => u.role === 'parent');
+                        if (parentUser) {
+                            currentUser = parentUser;
+                            localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(parentUser));
+                            updateParentUI();
+                        }
+                    }
+                    
+                    // 如果还是没有用户，创建测试家长
+                    if (!currentUser) {
+                        currentUser = {
+                            id: 'test-parent-001',
+                            username: 'testparent',
+                            displayName: '测试家长',
+                            email: 'parent@test.com',
+                            role: 'parent',
+                            currentPoints: 0,
+                            currentLevel: 0,
+                            streakDays: 0,
+                            dailyLearningGoal: 60,
+                            createdAt: new Date().toISOString(),
+                            updatedAt: new Date().toISOString()
+                        };
+                        console.log('创建测试家长:', currentUser);
+                        localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(currentUser));
+                        updateParentUI();
+                    }
+                }
+            } catch (error) {
+                console.error('加载用户信息失败:', error);
+                showNotification('错误', '加载用户信息失败，请刷新页面');
+            }
+        }
+        
+        // 更新家长界面
+        function updateParentUI() {
+            if (!currentUser) return;
+            
+            document.getElementById('parentName').textContent = currentUser.displayName || currentUser.username;
+            document.getElementById('parentAvatar').textContent = currentUser.displayName ? currentUser.displayName.charAt(0) : 'P';
+            
+            // 设置头像背景色
+            const avatar = document.getElementById('parentAvatar');
+            avatar.style.backgroundColor = getRandomColor();
+            
+            // 更新设置表单中的值
+            document.getElementById('parentDisplayName').value = currentUser.displayName || '';
+            document.getElementById('parentEmail').value = currentUser.email || '';
+            document.getElementById('parentLearningGoal').value = currentUser.dailyLearningGoal || 60;
+        }
+        
+        // 加载儿童数据
+        function loadChildrenData() {
+            if (!currentUser) return;
+            
+            try {
+                const usersJson = localStorage.getItem(STORAGE_KEYS.USERS);
+                if (usersJson) {
+                    const users = JSON.parse(usersJson);
+                    childrenList = users.filter(user => 
+                        user.role === 'child' && user.parentId === currentUser.id
+                    );
+                } else {
+                    childrenList = [];
+                }
+            } catch (error) {
+                console.error('加载儿童数据失败:', error);
+                childrenList = [];
+            }
+        }
+        
+        // 更新仪表板
+        function updateDashboard() {
+            if (!currentUser) return;
+            
+            loadChildrenData();
+            
+            // 更新统计数据
+            document.getElementById('totalChildren').textContent = childrenList.length;
+            
+            // 计算家庭总积分
+            const totalPoints = childrenList.reduce((sum, child) => sum + (child.currentPoints || 0), 0);
+            document.getElementById('totalPoints').textContent = totalPoints;
+            
+            // 计算今日总学习时长（从历史记录中获取）
+            const todayLearningTime = calculateTodayLearningTime();
+            document.getElementById('totalLearningTime').textContent = todayLearningTime;
+            
+            // 计算总打卡天数（从日历数据中获取）
+            const totalCompletedDays = calculateTotalCompletedDays();
+            document.getElementById('totalCompletedDays').textContent = totalCompletedDays;
+            
+            // 更新儿童账户摘要表格
+            updateChildrenSummaryTable();
+            
+            // 更新今日活动
+            updateTodayActivity();
+            
+            // 更新选择器
+            updateChildSelectors();
+        }
+        
+        // 计算今日学习时长
+        function calculateTodayLearningTime() {
+            let totalMinutes = 0;
+            const today = new Date().toLocaleDateString('zh-CN');
+            
+            childrenList.forEach(child => {
+                try {
+                    const historyKey = `kidlearn_history_${child.id}`;
+                    const historyJson = localStorage.getItem(historyKey);
+                    if (historyJson) {
+                        const history = JSON.parse(historyJson);
+                        const todayRecords = history.filter(record => 
+                            record.date === today
+                        );
+                        todayRecords.forEach(record => {
+                            totalMinutes += record.minutes || 0;
+                        });
+                    }
+                } catch (error) {
+                    console.error('计算今日学习时长失败:', error);
+                }
+            });
+            
+            return totalMinutes;
+        }
+        
+        // 计算总完成天数
+        function calculateTotalCompletedDays() {
+            let totalDays = 0;
+            
+            childrenList.forEach(child => {
+                try {
+                    const calendarKey = `kidlearn_calendar_${child.id}`;
+                    const calendarJson = localStorage.getItem(calendarKey);
+                    if (calendarJson) {
+                        const calendarData = JSON.parse(calendarJson);
+                        // 统计状态为'completed'的天数
+                        const completedDays = Object.values(calendarData).filter(
+                            status => status === 'completed'
+                        ).length;
+                        totalDays += completedDays;
+                    }
+                } catch (error) {
+                    console.error('计算完成天数失败:', error);
+                }
+            });
+            
+            return totalDays;
+        }
+        
+        // 更新儿童账户摘要表格
+        function updateChildrenSummaryTable() {
+            const tbody = document.getElementById('childrenSummaryBody');
+            
+            if (childrenList.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 40px; color: #999;">
+                            <i class="fas fa-child" style="font-size: 48px; margin-bottom: 20px; display: block; opacity: 0.3;"></i>
+                            <p>暂无儿童账户，请点击"儿童账户管理"标签添加孩子</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            let html = '';
+            
+            childrenList.forEach(child => {
+                // 计算今日学习时长
+                const todayMinutes = calculateChildTodayLearningTime(child.id);
+                
+                html += `
+                    <tr>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <div style="width: 36px; height: 36px; background-color: ${getRandomColor()}; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold;">
+                                    ${child.displayName ? child.displayName.charAt(0) : 'C'}
+                                </div>
+                                <span>${child.displayName || child.username}</span>
+                            </div>
+                        </td>
+                        <td>${child.grade || '未设置'}</td>
+                        <td>
+                            <span class="status-badge status-active">
+                                Lv.${child.currentLevel || 1}
+                            </span>
+                        </td>
+                        <td>
+                            <strong style="color: var(--primary-blue);">
+                                ${child.currentPoints || 0}
+                            </strong>
+                        </td>
+                        <td>${todayMinutes}分钟</td>
+                        <td>${child.streakDays || 0}天</td>
+                        <td>
+                            <button class="btn btn-outline" style="padding: 6px 12px; font-size: 14px;" onclick="viewChildProgress('${child.id}')">
+                                <i class="fas fa-chart-line"></i> 查看进度
+                            </button>
+                            <button class="btn btn-outline" style="padding: 6px 12px; font-size: 14px;" onclick="deductPointsForChild('${child.id}')">
+                                <i class="fas fa-minus-circle"></i> 扣除积分
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            tbody.innerHTML = html;
+        }
+        
+        // 计算单个儿童今日学习时长
+        function calculateChildTodayLearningTime(childId) {
+            const today = new Date().toLocaleDateString('zh-CN');
+            let totalMinutes = 0;
+            
+            try {
+                const historyKey = `kidlearn_history_${childId}`;
+                const historyJson = localStorage.getItem(historyKey);
+                if (historyJson) {
+                    const history = JSON.parse(historyJson);
+                    const todayRecords = history.filter(record => 
+                        record.date === today
+                    );
+                    todayRecords.forEach(record => {
+                        totalMinutes += record.minutes || 0;
+                    });
+                }
+            } catch (error) {
+                console.error('计算儿童今日学习时长失败:', error);
+            }
+            
+            return totalMinutes;
+        }
+        
+        // 更新今日活动
+        function updateTodayActivity() {
+            const container = document.getElementById('todayActivityList');
+            const today = new Date().toLocaleDateString('zh-CN');
+            let todayActivities = [];
+            
+            // 收集所有儿童今日活动
+            childrenList.forEach(child => {
+                try {
+                    const historyKey = `kidlearn_history_${child.id}`;
+                    const historyJson = localStorage.getItem(historyKey);
+                    if (historyJson) {
+                        const history = JSON.parse(historyJson);
+                        const childTodayActivities = history.filter(record => 
+                            record.date === today
+                        );
+                        childTodayActivities.forEach(activity => {
+                            todayActivities.push({
+                                childName: child.displayName || child.username,
+                                activity: activity.content || '未知活动',
+                                time: activity.time || '',
+                                minutes: activity.minutes || 0,
+                                points: activity.points || 0
+                            });
+                        });
+                    }
+                } catch (error) {
+                    console.error('加载儿童活动失败:', error);
+                }
+            });
+            
+            if (todayActivities.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 30px; color: #999;">
+                        <i class="fas fa-clock" style="font-size: 48px; margin-bottom: 20px; display: block; opacity: 0.3;"></i>
+                        <p>今日暂无学习活动记录</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // 按时间排序（最新的在前面）
+            todayActivities.sort((a, b) => {
+                // 简单的时间比较（假设时间格式为HH:MM）
+                return b.time.localeCompare(a.time);
+            });
+            
+            let html = '';
+            todayActivities.forEach(activity => {
+                html += `
+                    <div style="display: flex; align-items: center; padding: 16px; border-bottom: 1px solid var(--border-color);">
+                        <div style="width: 48px; height: 48px; background-color: ${getRandomColor()}; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; margin-right: 16px;">
+                            ${activity.childName.charAt(0)}
+                        </div>
+                        <div style="flex: 1;">
+                            <h4 style="margin: 0 0 4px 0;">${activity.childName}</h4>
+                            <p style="margin: 0; color: #666;">${activity.activity} · ${activity.minutes}分钟</p>
+                            <p style="margin: 4px 0 0 0; color: #999; font-size: 14px;">${activity.time}</p>
+                        </div>
+                        <div style="color: var(--success-green); font-weight: bold;">
+                            +${activity.points}
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+        
+        // 更新儿童选择器
+        function updateChildSelectors() {
+            const progressSelect = document.getElementById('childSelectProgress');
+            const pointsSelect = document.getElementById('childSelectPoints');
+            
+            // 清空选项（除了第一个提示选项）
+            while (progressSelect.options.length > 1) {
+                progressSelect.remove(1);
+            }
+            while (pointsSelect.options.length > 1) {
+                pointsSelect.remove(1);
+            }
+            
+            // 添加儿童选项
+            childrenList.forEach(child => {
+                const optionText = `${child.displayName || child.username} (${child.grade || '未设置年级'})`;
+                const option = new Option(optionText, child.id);
+                
+                progressSelect.add(option.cloneNode(true));
+                pointsSelect.add(option.cloneNode(true));
+            });
+        }
+        
+        // 查看儿童进度
+        function viewChildProgress(childId) {
+            // 切换到进度监控标签页
+            switchTab('progress');
+            
+            // 选择该儿童
+            document.getElementById('childSelectProgress').value = childId;
+            
+            // 触发变更事件
+            const event = new Event('change');
+            document.getElementById('childSelectProgress').dispatchEvent(event);
+        }
+        
+        // 为儿童扣除积分
+        function deductPointsForChild(childId) {
+            // 切换到积分管理标签页
+            switchTab('points');
+            
+            // 选择该儿童
+            document.getElementById('childSelectPoints').value = childId;
+            
+            // 触发变更事件
+            const event = new Event('change');
+            document.getElementById('childSelectPoints').dispatchEvent(event);
+        }
+        
+        // 设置头像选项
+        function setupAvatars() {
+            const avatarContainer = document.getElementById('avatarSelection');
+            const avatars = [
+                { emoji: '👦', label: '男孩' },
+                { emoji: '👧', label: '女孩' },
+                { emoji: '🧒', label: '儿童' },
+                { emoji: '👨‍🎓', label: '学生' },
+                { emoji: '🦸', label: '英雄' },
+                { emoji: '🦸‍♂️', label: '男英雄' },
+                { emoji: '🦸‍♀️', label: '女英雄' },
+                { emoji: '🌟', label: '星星' }
+            ];
+            
+            let html = '';
+            avatars.forEach((avatar, index) => {
+                html += `
+                    <div class="avatar-option" style="text-align: center; cursor: pointer;" data-index="${index}">
+                        <div style="width: 60px; height: 60px; background-color: var(--light-blue); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 32px; margin-bottom: 8px;">
+                            ${avatar.emoji}
+                        </div>
+                        <div style="font-size: 12px; color: #666;">${avatar.label}</div>
+                    </div>
+                `;
+            });
+            
+            avatarContainer.innerHTML = html;
+            
+            // 添加头像选择事件
+            const avatarOptions = document.querySelectorAll('.avatar-option');
+            avatarOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    // 移除所有选中状态
+                    avatarOptions.forEach(opt => {
+                        opt.style.boxShadow = 'none';
+                    });
+                    
+                    // 添加选中状态
+                    this.style.boxShadow = '0 0 0 3px var(--primary-blue)';
+                    
+                    // 保存选择
+                    const index = this.dataset.index;
+                    document.getElementById('selectedAvatar').value = avatars[index].emoji;
+                });
+            });
+            
+            // 默认选择第一个
+            if (avatarOptions.length > 0) {
+                avatarOptions[0].click();
+            }
+        }
+        
+        // 设置事件监听器
+        function setupEventListeners() {
+            // 标签页切换
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const tabId = this.dataset.tab;
+                    switchTab(tabId);
+                });
+            });
+            
+            // 退出登录
+            document.getElementById('logoutBtn').addEventListener('click', function() {
+                if (confirm('确定要退出登录吗？')) {
+                    localStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
+                    localStorage.removeItem(STORAGE_KEYS.SESSION_TOKEN);
+                    showNotification('已退出', '您已成功退出登录');
+                    setTimeout(() => {
+                        window.location.href = 'index.html';
+                    }, 1500);
+                }
+            });
+            
+            // 刷新仪表板
+            document.getElementById('refreshDashboard').addEventListener('click', function() {
+                updateDashboard();
+                showNotification('刷新成功', '仪表板数据已更新');
+            });
+            
+            // 添加儿童账户按钮
+            document.getElementById('addChildBtn').addEventListener('click', function() {
+                document.getElementById('addChildModal').classList.add('show');
+            });
+            
+            // 关闭添加儿童模态框
+            document.getElementById('closeAddChildModal').addEventListener('click', function() {
+                document.getElementById('addChildModal').classList.remove('show');
+            });
+            
+            document.getElementById('cancelAddChild').addEventListener('click', function() {
+                document.getElementById('addChildModal').classList.remove('show');
+            });
+            
+            // 添加儿童表单提交
+            document.getElementById('addChildForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                addChildAccount();
+            });
+            
+            // 进度监控选择器
+            document.getElementById('childSelectProgress').addEventListener('change', function() {
+                const childId = this.value;
+                if (childId) {
+                    loadChildProgress(childId);
+                    document.getElementById('progressDetails').style.display = 'block';
+                } else {
+                    document.getElementById('progressDetails').style.display = 'none';
+                }
+            });
+            
+            // 刷新进度数据
+            document.getElementById('refreshProgress').addEventListener('click', function() {
+                const childId = document.getElementById('childSelectProgress').value;
+                if (childId) {
+                    loadChildProgress(childId);
+                    showNotification('刷新成功', '进度数据已更新');
+                } else {
+                    showNotification('提示', '请先选择儿童账户');
+                }
+            });
+            
+            // 积分管理选择器
+            document.getElementById('childSelectPoints').addEventListener('change', function() {
+                const childId = this.value;
+                if (childId) {
+                    loadChildPointsInfo(childId);
+                    document.getElementById('pointsInfo').style.display = 'block';
+                } else {
+                    document.getElementById('pointsInfo').style.display = 'none';
+                }
+            });
+            
+            // 扣除理由选择器
+            document.getElementById('deductReason').addEventListener('change', function() {
+                const customReasonContainer = document.getElementById('customReasonContainer');
+                if (this.value === '其他') {
+                    customReasonContainer.style.display = 'block';
+                } else {
+                    customReasonContainer.style.display = 'none';
+                }
+            });
+            
+            // 扣除积分按钮
+            document.getElementById('deductPointsBtn').addEventListener('click', function() {
+                const childId = document.getElementById('childSelectPoints').value;
+                if (childId) {
+                    deductPoints(childId);
+                } else {
+                    showNotification('错误', '请先选择儿童账户');
+                }
+            });
+            
+            // 保存设置
+            document.getElementById('saveSettingsBtn').addEventListener('click', function() {
+                saveParentSettings();
+            });
+            
+            // 修改密码
+            document.getElementById('changePasswordBtn').addEventListener('click', function() {
+                document.getElementById('changePasswordModal').classList.add('show');
+            });
+            
+            // 关闭修改密码模态框
+            document.getElementById('closeChangePasswordModal').addEventListener('click', function() {
+                document.getElementById('changePasswordModal').classList.remove('show');
+            });
+            
+            document.getElementById('cancelChangePassword').addEventListener('click', function() {
+                document.getElementById('changePasswordModal').classList.remove('show');
+            });
+            
+            // 修改密码表单提交
+            document.getElementById('changePasswordForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                changePassword();
+            });
+        }
+        
+        // 切换标签页
+        function switchTab(tabId) {
+            // 更新按钮状态
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`[data-tab="${tabId}"]`).classList.add('active');
+            
+            // 更新内容显示
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(`${tabId}-tab`).classList.add('active');
+        }
+        
+        // 添加儿童账户
+        function addChildAccount() {
+            if (!currentUser) {
+                showNotification('错误', '家长未登录');
+                return;
+            }
+            
+            const childData = {
+                displayName: document.getElementById('childName').value.trim(),
+                username: document.getElementById('childUsername').value.trim(),
+                password: document.getElementById('childPassword').value,
+                grade: document.getElementById('childGrade').value,
+                age: parseInt(document.getElementById('childAge').value) || 8,
+                avatar: document.getElementById('selectedAvatar').value
+            };
+            
+            // 验证表单
+            if (!childData.displayName || !childData.username || !childData.password || !childData.grade) {
+                showNotification('错误', '请填写所有必填字段');
+                return;
+            }
+            
+            try {
+                // 获取所有用户
+                const usersJson = localStorage.getItem(STORAGE_KEYS.USERS);
+                const users = usersJson ? JSON.parse(usersJson) : [];
+                
+                // 检查用户名是否已存在
+                const existingUser = users.find(user => user.username === childData.username);
+                if (existingUser) {
+                    showNotification('错误', '用户名已存在，请选择其他用户名');
+                    return;
+                }
+                
+                // 创建新儿童用户
+                const newChild = {
+                    id: `child-${Date.now()}`,
+                    username: childData.username,
+                    password: childData.password,
+                    role: 'child',
+                    displayName: childData.displayName,
+                    parentId: currentUser.id,
+                    age: childData.age,
+                    grade: childData.grade,
+                    currentPoints: 0,
+                    currentLevel: 1,
+                    streakDays: 0,
+                    dailyLearningGoal: 30,
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                };
+                
+                // 添加到用户列表
+                users.push(newChild);
+                localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+                
+                // 关闭模态框
+                document.getElementById('addChildModal').classList.remove('show');
+                
+                // 重置表单
+                document.getElementById('addChildForm').reset();
+                
+                // 更新界面
+                updateDashboard();
+                
+                showNotification('成功', `儿童账户"${childData.displayName}"已成功添加`);
+            } catch (error) {
+                console.error('添加儿童账户失败:', error);
+                showNotification('错误', '添加儿童账户失败，请稍后重试');
+            }
+        }
+        
+        // 加载儿童进度数据
+        function loadChildProgress(childId) {
+            const child = childrenList.find(c => c.id === childId);
+            if (!child) return;
+            
+            // 加载日历进度
+            loadCalendarProgress(childId);
+            
+            // 加载单词本进度
+            loadVocabularyProgress(childId);
+            
+            // 加载积分历史
+            loadPointsHistory(childId);
+        }
+        
+        // 加载日历进度
+        function loadCalendarProgress(childId) {
+            const container = document.getElementById('calendarProgress');
+            
+            try {
+                const calendarKey = `kidlearn_calendar_${childId}`;
+                const calendarJson = localStorage.getItem(calendarKey);
+                
+                if (!calendarJson) {
+                    container.innerHTML = `
+                        <div style="background-color: var(--bg-light); padding: 20px; border-radius: 12px; text-align: center;">
+                            <i class="fas fa-calendar-times" style="font-size: 48px; color: #ccc; margin-bottom: 15px;"></i>
+                            <p style="color: #666; margin: 0;">暂无日历学习数据</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                const calendarData = JSON.parse(calendarJson);
+                
+                // 计算统计数据
+                const completedDays = Object.values(calendarData).filter(
+                    status => status === 'completed'
+                ).length;
+                
+                const partialDays = Object.values(calendarData).filter(
+                    status => status === 'partial'
+                ).length;
+                
+                const pendingDays = Object.values(calendarData).filter(
+                    status => status === 'pending'
+                ).length;
+                
+                const totalDays = Object.keys(calendarData).length;
+                
+                // 计算完成率
+                const completionRate = totalDays > 0 ? Math.round((completedDays / totalDays) * 100) : 0;
+                
+                container.innerHTML = `
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 20px; margin-bottom: 20px;">
+                        <div style="background-color: rgba(0, 204, 102, 0.1); padding: 15px; border-radius: 10px; text-align: center;">
+                            <h4 style="margin: 0 0 5px 0; color: var(--success-green);">${completedDays}</h4>
+                            <p style="margin: 0; color: #666; font-size: 14px;">已完成</p>
+                        </div>
+                        <div style="background-color: rgba(255, 153, 0, 0.1); padding: 15px; border-radius: 10px; text-align: center;">
+                            <h4 style="margin: 0 0 5px 0; color: var(--warning-orange);">${partialDays}</h4>
+                            <p style="margin: 0; color: #666; font-size: 14px;">部分完成</p>
+                        </div>
+                        <div style="background-color: rgba(255, 51, 102, 0.1); padding: 15px; border-radius: 10px; text-align: center;">
+                            <h4 style="margin: 0 0 5px 0; color: var(--danger-red);">${pendingDays}</h4>
+                            <p style="margin: 0; color: #666; font-size: 14px;">未开始</p>
+                        </div>
+                        <div style="background-color: rgba(0, 102, 204, 0.1); padding: 15px; border-radius: 10px; text-align: center;">
+                            <h4 style="margin: 0 0 5px 0; color: var(--primary-blue);">${completionRate}%</h4>
+                            <p style="margin: 0; color: #666; font-size: 14px;">完成率</p>
+                        </div>
+                    </div>
+                    
+                    <div style="background-color: var(--bg-light); padding: 15px; border-radius: 10px;">
+                        <h5 style="margin: 0 0 10px 0; color: var(--accent-blue);">最近7天完成情况</h5>
+                        <div style="display: flex; gap: 8px; align-items: flex-end; height: 120px;">
+                            ${getLast7DaysChart(calendarData)}
+                        </div>
+                    </div>
+                `;
+            } catch (error) {
+                console.error('加载日历进度失败:', error);
+                container.innerHTML = `
+                    <div style="background-color: rgba(255, 51, 102, 0.1); padding: 20px; border-radius: 12px; text-align: center;">
+                        <i class="fas fa-exclamation-triangle" style="font-size: 48px; color: var(--danger-red); margin-bottom: 15px;"></i>
+                        <p style="color: var(--danger-red); margin: 0;">加载日历数据失败</p>
+                    </div>
+                `;
+            }
+        }
+        
+        // 获取最近7天图表
+        function getLast7DaysChart(calendarData) {
+            const today = new Date();
+            let html = '';
+            
+            for (let i = 6; i >= 0; i--) {
+                const date = new Date(today);
+                date.setDate(today.getDate() - i);
+                const dateStr = date.toLocaleDateString('zh-CN');
+                const status = calendarData[dateStr] || 'pending';
+                
+                // 根据状态设置颜色和高度
+                let barColor = '#ccc'; // pending
+                let barHeight = 30; // 最小高度
+                
+                if (status === 'completed') {
+                    barColor = 'var(--success-green)';
+                    barHeight = 100;
+                } else if (status === 'partial') {
+                    barColor = 'var(--warning-orange)';
+                    barHeight = 60;
+                }
+                
+                // 格式化为星期几
+                const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+                const dayOfWeek = weekdays[date.getDay()];
+                
+                html += `
+                    <div style="text-align: center; flex: 1;">
+                        <div style="background-color: ${barColor}; height: ${barHeight}px; border-radius: 6px 6px 0 0; margin-bottom: 8px;"></div>
+                        <div style="font-size: 12px; color: #666;">${dayOfWeek}</div>
+                        <div style="font-size: 10px; color: #999;">${date.getMonth()+1}/${date.getDate()}</div>
+                    </div>
+                `;
+            }
+            
+            return html;
+        }
+        
+        // 加载单词本进度
+        function loadVocabularyProgress(childId) {
+            const container = document.getElementById('vocabularyProgress');
+            
+            try {
+                const progressKey = `kidlearn_word_progress_${childId}`;
+                const progressJson = localStorage.getItem(progressKey);
+                
+                if (!progressJson) {
+                    container.innerHTML = `
+                        <div style="background-color: var(--bg-ded-light); padding: 20px; border-radius: 12px; text-align: center;">
+                            <i class="fas fa-book" style="font-size: 48px; color: #ccc; margin-bottom: 15px;"></i>
+                            <p style="color: #666; margin: 0;">暂无单词学习数据</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                const progressData = JSON.parse(progressJson);
+                
+                // 计算统计数据
+                const totalWords = Object.keys(progressData).length;
+                const masteredWords = Object.values(progressData).filter(
+                    progress => progress.mastered === true
+                ).length;
+                
+                const newWords = Object.values(progressData).filter(
+                    progress => progress.memoryState === 'new'
+                ).length;
+                
+                const shortTermWords = Object.values(progressData).filter(
+                    progress => progress.memoryState === 'short'
+                ).length;
+                
+                const longTermWords = Object.values(progressData).filter(
+                    progress => progress.memoryState === 'long'
+                ).length;
+                
+                // 计算掌握率
+                const masteryRate = totalWords > 0 ? Math.round((masteredWords / totalWords) * 100) : 0;
+                
+                container.innerHTML = `
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 20px; margin-bottom: 20px;">
+                        <div style="background-color: rgba(0, 102, 204, 0.1); padding: 15px; border-radius: 10px; text-align: center;">
+                            <h4 style="margin: 0 0 5px 0; color: var(--primary-blue);">${totalWords}</h4>
+                            <p style="margin: 0; color: #666; font-size: 14px;">总单词数</p>
+                        </div>
+                        <div style="background-color: rgba(0, 204, 102, 0.1); padding: 15px; border-radius: 10px; text-align: center;">
+                            <h4 style="margin: 0 0 5px 0; color: var(--success-green);">${masteredWords}</h4>
+                            <p style="margin: 0; color: #666; font-size: 14px;">已掌握</p>
+                        </div>
+                        <div style="background-color: rgba(255, 153, 0, 0.1); padding: 15px; border-radius: 10px; text-align: center;">
+                            <h4 style="margin: 0 0 5px 0; color: var(--warning-orange);">${masteryRate}%</h4>
+                            <p style="margin: 0; color: #666; font-size: 14px;">掌握率</p>
+                        </div>
+                    </div>
+                    
+                    <div style="background-color: var(--bg-light); padding: 15px; border-radius: 10px;">
+                        <h5 style="margin: 0 0 10px 0; color: var(--accent-blue);">记忆状态分布</h5>
+                        <div style="display: flex; gap: 20px; align-items: center;">
+                            <div style="flex: 1;">
+                                <div style="display: flex; flex-direction: column; gap: 10px;">
+                                    <div>
+                                        <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                                            <span style="font-size: 14px;">新学单词</span>
+                                            <span style="font-weight: bold; color: var(--primary-blue);">${newWords}</span>
+                                        </div>
+                                        <div class="progress-bar">
+                                            <div class="progress-fill" style="width: ${totalWords > 0 ? (newWords/totalWords)*100 : 0}%; background-color: var(--primary-blue);"></div>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                                            <span style="font-size: 14px;">短期记忆</span>
+                                            <span style="font-weight: bold; color: var(--warning-orange);">${shortTermWords}</span>
+                                        </div>
+                                        <div class="progress-bar">
+                                            <div class="progress-fill" style="width: ${totalWords > 0 ? (shortTermWords/totalWords)*100 : 0}%; background-color: var(--warning-orange);"></div>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                                            <span style="font-size: 14px;">长期记忆</span>
+                                            <span style="font-weight: bold; color: var(--success-green);">${longTermWords}</span>
+                                        </div>
+                                        <div class="progress-bar">
+                                            <div class="progress-fill" style="width: ${totalWords > 0 ? (longTermWords/totalWords)*100 : 0}%; background-color: var(--success-green);"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="width: 120px; height: 120px;">
+                                ${getVocabularyPieChart(newWords, shortTermWords, longTermWords)}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } catch (error) {
+                console.error('加载单词本进度失败:', error);
+                container.innerHTML = `
+                    <div style="background-color: rgba(255, 51, 102, 0.1); padding: 20px; border-radius: 12px; text-align: center;">
+                        <i class="fas fa-exclamation-triangle" style="font-size: 48px; color: var(--danger-red); margin-bottom: 15px;"></i>
+                        <p style="color: var(--danger-red); margin: 0;">加载单词数据失败</p>
+                    </div>
+                `;
+            }
+        }
+        
+        // 获取单词饼图
+        function getVocabularyPieChart(newCount, shortCount, longCount) {
+            const total = newCount + shortCount + longCount;
+            if (total === 0) {
+                return '<div style="text-align: center; padding: 20px; color: #999;">暂无数据</div>';
+            }
+            
+            // 简单的SVG饼图
+            return `
+                <svg viewBox="0 0 100 100" style="width: 100%; height: 100%;">
+                    <!-- 新学单词部分 -->
+                    <circle cx="50" cy="50" r="40" stroke="var(--primary-blue)" stroke-width="20" 
+                            fill="none" stroke-dasharray="${(newCount/total)*251.2} 251.2" 
+                            transform="rotate(-90 50 50)" />
+                    
+                    <!-- 短期记忆部分 -->
+                    <circle cx="50" cy="50" r="40" stroke="var(--warning-orange)" stroke-width="20" 
+                            fill="none" stroke-dasharray="${(shortCount/total)*251.2} 251.2" 
+                            stroke-dashoffset="${-(newCount/total)*251.2}" 
+                            transform="rotate(-90 50 50)" />
+                    
+                    <!-- 长期记忆部分 -->
+                    <circle cx="50" cy="50" r="40" stroke="var(--success-green)" stroke-width="20" 
+                            fill="none" stroke-dasharray="${(longCount/total)*251.2} 251.2" 
+                            stroke-dashoffset="${-((newCount+shortCount)/total)*251.2}" 
+                            transform="rotate(-90 50 50)" />
+                    
+                    <!-- 中心文字 -->
+                    <text x="50" y="55" text-anchor="middle" font-size="14" fill="var(--accent-blue)">
+                        ${total}
+                    </text>
+                    <text x="50" y="70" text-anchor="middle" font-size="8" fill="#666">
+                        单词
+                    </text>
+                </svg>
+            `;
+        }
+        
+        // 加载积分历史
+        function loadPointsHistory(childId) {
+            const container = document.getElementById('pointsHistory');
+            
+            try {
+                const historyKey = `kidlearn_history_${childId}`;
+                const historyJson = localStorage.getItem(historyKey);
+                
+                if (!historyJson) {
+                    container.innerHTML = `
+                        <div style="background-color: var(--bg-light); padding: 20px; border-radius: 12px; text-align: center;">
+                            <i class="fas fa-history" style="font-size: 48px; color: #ccc; margin-bottom: 15px;"></i>
+                            <p style="color: #666; margin: 0;">暂无积分获取记录</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                const history = JSON.parse(historyJson);
+                
+                // 按日期分组
+                const groupedByDate = {};
+                history.forEach(record => {
+                    const date = record.date;
+                    if (!groupedByDate[date]) {
+                        groupedByDate[date] = {
+                            date: date,
+                            totalPoints: 0,
+                            totalMinutes: 0,
+                            activities: []
+                        };
+                    }
+                    groupedByDate[date].totalPoints += record.points || 0;
+                    groupedByDate[date].totalMinutes += record.minutes || 0;
+                    groupedByDate[date].activities.push({
+                        content: record.content,
+                        points: record.points,
+                        minutes: record.minutes,
+                        time: record.time
+                    });
+                });
+                
+                // 转换为数组并按日期排序（最新的在前面）
+                const datesArray = Object.values(groupedByDate);
+                datesArray.sort((a, b) => b.date.localeCompare(a.date));
+                
+                // 只显示最近7天
+                const recentDays = datesArray.slice(0, 7);
+                
+                let html = `
+                    <div style="display: flex; gap: 10px; margin-bottom: 20px; overflow-x: auto; padding-bottom: 10px;">
+                `;
+                
+                recentDays.forEach(day => {
+                    html += `
+                        <div style="min-width: 100px; background: linear-gradient(135deg, var(--bg-light), #e6f0ff); padding: 15px; border-radius: 10px; text-align: center;">
+                            <div style="font-size: 14px; color: var(--accent-blue); margin-bottom: 8px;">${day.date}</div>
+                            <div style="font-size: 24px; font-weight: bold; color: var(--success-green);">+${day.totalPoints}</div>
+                            <div style="font-size: 12px; color: #666;">${day.totalMinutes}分钟</div>
+                        </div>
+                    `;
+                });
+                
+                html += `</div>`;
+                
+                // 添加详细记录表格
+                if (recentDays.length > 0) {
+                    html += `
+                        <div style="background-color: var(--bg-light); padding: 15px; border-radius: 10px;">
+                            <h5 style="margin: 0 0 10px 0; color: var(--accent-blue);">最近活动详情</h5>
+                            <div style="max-height: 200px; overflow-y: auto;">
+                    `;
+                    
+                    recentDays.forEach(day => {
+                        html += `
+                            <div style="margin-bottom: 15px;">
+                                <div style="font-weight: bold; color: var(--accent-blue); margin-bottom: 8px;">${day.date}</div>
+                                <div style="display: flex; flex-direction: column; gap: 8px;">
+                        `;
+                        
+                        day.activities.forEach(activity => {
+                            html += `
+                                <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px; background-color: white; border-radius: 8px;">
+                                    <div>
+                                        <div style="font-weight: bold;">${activity.content}</div>
+                                        <div style="font-size: 12px; color: #999;">${activity.time}</div>
+                                    </div>
+                                    <div style="text-align: right;">
+                                        <div style="color: var(--success-green); font-weight: bold;">+${activity.points}</div>
+                                        <div style="font-size: 12px; color: #666;">${activity.minutes}分钟</div>
+                                    </div>
+                                </div>
+                            `;
+                        });
+                        
+                        html += `
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                    html += `
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                container.innerHTML = html;
+            } catch (error) {
+                console.error('加载积分历史失败:', error);
+                container.innerHTML = `
+                    <div style="background-color: rgba(255, 51, 102, 0.1); padding: 20px; border-radius: 12px; text-align: center;">
+                        <i class="fas fa-exclamation-triangle" style="font-size: 48px; color: var(--danger-red); margin-bottom: 15px;"></i>
+                        <p style="color: var(--danger-red); margin: 0;">加载积分历史失败</p>
+                    </div>
+                `;
+            }
+        }
+        
+        // 加载儿童积分信息
+        function loadChildPointsInfo(childId) {
+            const child = childrenList.find(c => c.id === childId);
+            if (!child) return;
+            
+            document.getElementById('childNamePoints').textContent = 
+                `${child.displayName || child.username} (${child.grade || '未设置年级'})`;
+            
+            document.getElementById('currentPointsValue').textContent = child.currentPoints || 0;
+            
+            // 计算当前等级
+            const currentLevel = calculateCurrentLevel(child.currentPoints || 0);
+            document.getElementById('currentLevelValue').textContent = `Lv.${currentLevel}`;
+            
+            document.getElementById('currentStreakValue').textContent = `${child.streakDays || 0}天`;
+            
+            // 加载扣除历史
+            loadDeductionHistory(childId);
+        }
+        
+        // 计算当前等级
+        function calculateCurrentLevel(points) {
+            for (let i = ULTRAMAN_LEVELS.length - 1; i >= 0; i--) {
+                if (points >= ULTRAMAN_LEVELS[i].pointsRequired) {
+                    return ULTRAMAN_LEVELS[i].level;
+                }
+            }
+            return 1;
+        }
+        
+        // 扣除积分
+        function deductPoints(childId) {
+            if (!currentUser) {
+                showNotification('错误', '家长未登录');
+                return;
+            }
+            
+            const child = childrenList.find(c => c.id === childId);
+            if (!child) {
+                showNotification('错误', '未找到儿童账户');
+                return;
+            }
+            
+            const amount = parseInt(document.getElementById('deductAmount').value);
+            if (isNaN(amount) || amount <= 0) {
+                showNotification('错误', '请输入有效的扣除积分数量');
+                return;
+            }
+            
+            if (amount > (child.currentPoints || 0)) {
+                showNotification('错误', '扣除积分不能超过当前积分');
+                return;
+            }
+            
+            let reason = document.getElementById('deductReason').value;
+            if (reason === '其他') {
+                reason = document.getElementById('customReason').value.trim();
+                if (!reason) {
+                    showNotification('错误', '请输入扣除积分的具体原因');
+                    return;
+                }
+            }
+            
+            const notes = document.getElementById('deductNotes').value.trim();
+            
+            if (!confirm(`确定要从"${child.displayName || child.username}"的账户中扣除 ${amount} 积分吗？\n理由: ${reason}`)) {
+                return;
+            }
+            
+            try {
+                // 获取所有用户
+                const usersJson = localStorage.getItem(STORAGE_KEYS.USERS);
+                const users = usersJson ? JSON.parse(usersJson) : [];
+                
+                // 找到并更新儿童用户
+                const userIndex = users.findIndex(u => u.id === childId);
+                if (userIndex === -1) {
+                    showNotification('错误', '未找到儿童账户数据');
+                    return;
+                }
+                
+                // 计算新积分
+                const newPoints = Math.max(0, (child.currentPoints || 0) - amount);
+                users[userIndex].currentPoints = newPoints;
+                
+                // 重新计算等级
+                const newLevel = calculateCurrentLevel(newPoints);
+                users[userIndex].currentLevel = newLevel;
+                
+                // 更新时间戳
+                users[userIndex].updatedAt = new Date().toISOString();
+                
+                // 保存用户数据
+                localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+                
+                // 记录扣除历史
+                recordDeductionHistory(childId, amount, reason, notes);
+                
+                // 更新界面
+                updateDashboard();
+                loadChildPointsInfo(childId);
+                
+                showNotification('成功', `已扣除 ${amount} 积分\n剩余积分: ${newPoints}\n当前等级: Lv.${newLevel}`);
+                
+                // 重置表单
+                document.getElementById('deductAmount').value = '10';
+                document.getElementById('deductReason').value = '学习态度不认真';
+                document.getElementById('customReasonContainer').style.display = 'none';
+                document.getElementById('customReason').value = '';
+                document.getElementById('deductNotes').value = '';
+            } catch (error) {
+                console.error('扣除积分失败:', error);
+                showNotification('错误', '扣除积分失败，请稍后重试');
+            }
+        }
+        
+        // 记录扣除历史
+        function recordDeductionHistory(childId, amount, reason, notes) {
+            try {
+                const historyKey = STORAGE_KEYS.DEDUCTION_HISTORY(currentUser.id);
+                const historyJson = localStorage.getItem(historyKey);
+                const history = historyJson ? JSON.parse(historyJson) : [];
+                
+                const record = {
+                    id: `deduct-${Date.now()}`,
+                    childId: childId,
+                    childName: childrenList.find(c => c.id === childId)?.displayName || '未知',
+                    amount: amount,
+                    reason: reason,
+                    notes: notes,
+                    parentId: currentUser.id,
+                    parentName: currentUser.displayName || currentUser.username,
+                    timestamp: new Date().toISOString(),
+                    date: new Date().toLocaleDateString('zh-CN'),
+                    time: new Date().toLocaleTimeString('zh-CN', {hour: '2-digit', minute:'2-digit'})
+                };
+                
+                history.unshift(record);
+                
+                // 只保留最近50条记录
+                if (history.length > 50) {
+                    history.pop();
+                }
+                
+                localStorage.setItem(historyKey, JSON.stringify(history));
+            } catch (error) {
+                console.error('记录扣除历史失败:', error);
+            }
+        }
+        
+        // 加载扣除历史
+        function loadDeductionHistory(childId) {
+            const tbody = document.getElementById('deductionHistoryBody');
+            
+            try {
+                const historyKey = STORAGE_KEYS.DEDUCTION_HISTORY(currentUser.id);
+                const historyJson = localStorage.getItem(historyKey);
+                const history = historyJson ? JSON.parse(historyJson) : [];
+                
+                // 筛选该儿童的记录
+                const childRecords = history.filter(record => record.childId === childId);
+                
+                if (childRecords.length === 0) {
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="5" style="text-align: center; padding: 20px; color: #999;">
+                                <i class="fas fa-history" style="font-size: 24px; margin-bottom: 10px; display: block; opacity: 0.3;"></i>
+                                <p>暂无积分扣除记录</p>
+                            </td>
+                        </tr>
+                    `;
+                    return;
+                }
+                
+                let html = '';
+                childRecords.forEach(record => {
+                    html += `
+                        <tr>
+                            <td>${record.date} ${record.time}</td>
+                            <td>
+                                <span style="color: var(--danger-red); font-weight: bold;">
+                                    -${record.amount}
+                                </span>
+                            </td>
+                            <td>${record.reason}</td>
+                            <td>${record.notes || '无'}</td>
+                            <td>${record.parentName}</td>
+                        </tr>
+                    `;
+                });
+                
+                tbody.innerHTML = html;
+            } catch (error) {
+                console.error('加载扣除历史失败:', error);
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 20px; color: var(--danger-red);">
+                            <i class="fas fa-exclamation-triangle"></i> 加载扣除历史失败
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+        
+        // 保存家长设置
+        function saveParentSettings() {
+            if (!currentUser) return;
+            
+            const displayName = document.getElementById('parentDisplayName').value.trim();
+            const email = document.getElementById('parentEmail').value.trim();
+            const learningGoal = parseInt(document.getElementById('parentLearningGoal').value);
+            
+            if (!displayName) {
+                showNotification('错误', '请输入家长姓名');
+                return;
+            }
+            
+            if (email && !isValidEmail(email)) {
+                showNotification('错误', '请输入有效的邮箱地址');
+                return;
+            }
+            
+            if (isNaN(learningGoal) || learningGoal < 10 || learningGoal > 180) {
+                showNotification('错误', '请输入有效的每日学习目标（10-180分钟）');
+                return;
+            }
+            
+            try {
+                // 获取所有用户
+                const usersJson = localStorage.getItem(STORAGE_KEYS.USERS);
+                const users = usersJson ? JSON.parse(usersJson) : [];
+                
+                // 找到并更新家长用户
+                const userIndex = users.findIndex(u => u.id === currentUser.id);
+                if (userIndex === -1) {
+                    showNotification('错误', '未找到家长账户数据');
+                    return;
+                }
+                
+                // 更新用户信息
+                users[userIndex].displayName = displayName;
+                users[userIndex].email = email;
+                users[userIndex].dailyLearningGoal = learningGoal;
+                users[userIndex].updatedAt = new Date().toISOString();
+                
+                // 保存用户数据
+                localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+                
+                // 更新当前用户信息
+                currentUser = users[userIndex];
+                localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(currentUser));
+                
+                // 更新界面
+                updateParentUI();
+                
+                showNotification('成功', '设置已保存');
+            } catch (error) {
+                console.error('保存设置失败:', error);
+                showNotification('错误', '保存设置失败，请稍后重试');
+            }
+        }
+        
+        // 修改密码
+        function changePassword() {
+            if (!currentUser) {
+                showNotification('错误', '家长未登录');
+                return;
+            }
+            
+            const currentPassword = document.getElementById('currentPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            
+            if (!currentPassword) {
+                showNotification('错误', '请输入当前密码');
+                return;
+            }
+            
+            if (!newPassword) {
+                showNotification('错误', '请输入新密码');
+                return;
+            }
+            
+            if (newPassword.length < 6) {
+                showNotification('错误', '新密码长度至少6位');
+                return;
+            }
+            
+            if (newPassword !== confirmPassword) {
+                showNotification('错误', '两次输入的新密码不一致');
+                return;
+            }
+            
+            try {
+                // 获取所有用户
+                const usersJson = localStorage.getItem(STORAGE_KEYS.USERS);
+                const users = usersJson ? JSON.parse(usersJson) : [];
+                
+                // 找到家长用户
+                const userIndex = users.findIndex(u => u.id === currentUser.id);
+                if (userIndex === -1) {
+                    showNotification('错误', '未找到家长账户数据');
+                    return;
+                }
+                
+                // 验证当前密码
+                if (users[userIndex].password !== currentPassword) {
+                    showNotification('错误', '当前密码不正确');
+                    return;
+                }
+                
+                // 更新密码
+                users[userIndex].password = newPassword;
+                users[userIndex].updatedAt = new Date().toISOString();
+                
+                // 保存用户数据
+                localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+                
+                // 更新当前用户信息
+                currentUser = users[userIndex];
+                localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(currentUser));
+                
+                // 关闭模态框
+                document.getElementById('changePasswordModal').classList.remove('show');
+                
+                // 重置表单
+                document.getElementById('changePasswordForm').reset();
+                
+                showNotification('成功', '密码修改成功');
+            } catch (error) {
+                console.error('修改密码失败:', error);
+                showNotification('错误', '修改密码失败，请稍后重试');
+            }
+        }
+        
+        // 显示通知
+        function showNotification(title, message) {
+            const notification = document.getElementById('notification');
+            const notificationTitle = document.getElementById('notificationTitle');
+            const notificationMessage = document.getElementById('notificationMessage');
+            
+            notificationTitle.textContent = title;
+            notificationMessage.textContent = message;
+            
+            notification.classList.add('show');
+            
+            // 5秒后自动隐藏
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 5000);
+        }
+        
+        // 生成随机颜色
+        function getRandomColor() {
+            const colors = [
+                '#0066cc', '#3399ff', '#00cc66', '#ff9900', '#ff3366',
+                '#9966ff', '#ffcc00', '#33cccc', '#ff6699', '#66cc99'
+            ];
+            return colors[Math.floor(Math.random() * colors.length)];
+        }
+        
+        // 验证邮箱格式
+        function isValidEmail(email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailRegex.test(email);
+        }
+        
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
