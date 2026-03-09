@@ -1,0 +1,75 @@
+// 奥特曼主题蓝色系
+$--color-primary: #1e90ff; // 道奇蓝 - 奥特曼能量蓝
+$--color-success: #00c853; // 亮绿色 - 奥特曼能量绿
+$--color-warning: #ff9800; // 橙色 - 奥特曼警示色
+$--color-danger: #f44336; // 红色 - 奥特曼危险色
+$--color-info: #607d8b; // 蓝灰色 - 辅助色
+
+// 背景色
+$--bg-color: #f5f7fa;
+$--bg-color-light: #ffffff;
+$--bg-color-dark: #e4e7ed;
+
+// 文字色
+$--text-color-primary: #303133;
+$--text-color-regular: #606266;
+$--text-color-secondary: #909399;
+$--text-color-placeholder: #c0c4cc;
+
+// 边框
+$--border-color-base: #dcdfe6;
+$--border-color-light: #e4e7ed;
+$--border-color-lighter: #ebeef5;
+$--border-color-extra-light: #f2f6fc;
+
+// 圆角
+$--border-radius-base: 12px; // 儿童友好圆角
+$--border-radius-small: 8px;
+$--border-radius-round: 24px;
+
+// 阴影
+$--box-shadow-light: 0 2px 12px 0 rgba(30, 144, 255, 0.1);
+$--box-shadow-base: 0 4px 16px 0 rgba(30, 144, 255, 0.15);
+
+// 导入Element Plus样式
+@forward 'element-plus/theme-chalk/src/common/var.scss' with (
+  $colors: (
+    'primary': (
+      'base': $--color-primary,
+    ),
+    'success': (
+      'base': $--color-success,
+    ),
+    'warning': (
+      'base': $--color-warning,
+    ),
+    'danger': (
+      'base': $--color-danger,
+    ),
+    'info': (
+      'base': $--color-info,
+    ),
+  ),
+  $bg-color: $--bg-color,
+  $text-color: (
+    'primary': $--text-color-primary,
+    'regular': $--text-color-regular,
+    'secondary': $--text-color-secondary,
+    'placeholder': $--text-color-placeholder,
+  ),
+  $border-color: (
+    'base': $--border-color-base,
+    'light': $--border-color-light,
+    'lighter': $--border-color-lighter,
+    'extra-light': $--border-color-extra-light,
+  ),
+  $border-radius: (
+    'base': $--border-radius-base,
+    'small': $--border-radius-small,
+    'round': $--border-radius-round,
+  ),
+  $box-shadow: (
+    'light': $--box-shadow-light,
+    'base': $--box-shadow-base,
+  )
+);

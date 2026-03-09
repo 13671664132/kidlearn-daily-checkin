@@ -1,0 +1,261 @@
+/* 全局样式 - 儿童学习打卡网站 */
+
+/* 1. 重置与基础样式 */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Arial Rounded MT Bold', 'Arial', sans-serif;
+  font-weight: 400;
+  line-height: 1.6;
+  color: #333;
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* 2. 儿童友好字体 */
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Comic Sans MS', 'Chalkboard SE', sans-serif;
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 1rem;
+}
+
+h1 {
+  font-size: 2.5rem;
+  color: #1e90ff;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+h2 {
+  font-size: 2rem;
+  color: #ff9800;
+}
+
+h3 {
+  font-size: 1.75rem;
+  color: #4CAF50;
+}
+
+p {
+  margin-bottom: 1rem;
+  font-size: 1.1rem;
+}
+
+/* 3. 链接样式 */
+a {
+  color: #1e90ff;
+  text-decoration: none;
+  transition: color 0.2s, transform 0.2s;
+  
+  &:hover {
+    color: #0d6efd;
+    transform: scale(1.05);
+  }
+}
+
+/* 4. 按钮增强 */
+.el-button {
+  font-family: 'Arial Rounded MT Bold', 'Arial', sans-serif;
+  font-weight: bold;
+  border-radius: 12px !important;
+  transition: all 0.3s ease !important;
+  
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
+  }
+  
+  &.el-button--primary {
+    background: linear-gradient(135deg, #1e90ff 0%, #0d6efd 100%) !important;
+    border: none !important;
+    
+    &:hover {
+      background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%) !important;
+    }
+  }
+}
+
+/* 5. 卡片样式 */
+.el-card {
+  border-radius: 16px !important;
+  border: none !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08) !important;
+  transition: transform 0.3s, box-shadow 0.3s;
+  
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12) !important;
+  }
+}
+
+/* 6. 奥特曼主题元素 */
+.ultraman-badge {
+  background: linear-gradient(135deg, #ffd700 0%, #ff9800 100%);
+  color: white;
+  font-weight: bold;
+  border-radius: 20px;
+  padding: 4px 12px;
+  display: inline-block;
+  box-shadow: 0 2px 8px rgba(255, 152, 0, 0.3);
+  animation: pulse 2s infinite;
+}
+
+/* 7. 学习卡片样式 */
+.learning-card {
+  background: white;
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 16px;
+  border-left: 6px solid #1e90ff;
+  box-shadow: 0 2px 8px rgba(30, 144, 255, 0.1);
+  transition: all 0.3s;
+  
+  &:hover {
+    border-left-color: #ff9800;
+    box-shadow: 0 4px 16px rgba(30, 144, 255, 0.2);
+  }
+  
+  &.math-card {
+    border-left-color: #4CAF50;
+    background: linear-gradient(135deg, rgba(76, 175, 80, 0.05) 0%, rgba(76, 175, 80, 0.1) 100%);
+  }
+  
+  &.chinese-card {
+    border-left-color: #ff9800;
+    background: linear-gradient(135deg, rgba(255, 152, 0, 0.05) 0%, rgba(255, 152, 0, 0.1) 100%);
+  }
+  
+  &.english-card {
+    border-left-color: #2196F3;
+    background: linear-gradient(135deg, rgba(33, 150, 243, 0.05) 0%, rgba(33, 150, 243, 0.1) 100%);
+  }
+  
+  &.science-card {
+    border-left-color: #9C27B0;
+    background: linear-gradient(135deg, rgba(156, 39, 176, 0.05) 0%, rgba(156, 39, 176, 0.1) 100%);
+  }
+}
+
+/* 8. 进度条样式 */
+.el-progress {
+  .el-progress-bar__inner {
+    background: linear-gradient(90deg, #1e90ff 0%, #4FC3F7 100%) !important;
+    border-radius: 10px;
+  }
+}
+
+/* 9. 动画 */
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 2px 8px rgba(255, 152, 0, 0.3);
+  }
+  50% {
+    transform: scale(1.05);
+    box-shadow: 0 4px 16px rgba(255, 152, 0, 0.4);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 2px 8px rgba(255, 152, 0, 0.3);
+  }
+}
+
+@keyframes bounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-20px);
+  }
+}
+
+/* 10. 响应式调整 */
+@media (max-width: 768px) {
+  html {
+    font-size: 14px;
+  }
+  
+  h1 {
+    font-size: 2rem;
+  }
+  
+  h2 {
+    font-size: 1.75rem;
+  }
+  
+  h3 {
+    font-size: 1.5rem;
+  }
+  
+  .learning-card {
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+}
+
+/* 11. 工具类 */
+.text-gradient {
+  background: linear-gradient(135deg, #1e90ff 0%, #ff9800 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.shadow-soft {
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
+
+.shadow-medium {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+
+.shadow-strong {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+}
+
+.rounded-xl {
+  border-radius: 16px;
+}
+
+.rounded-2xl {
+  border-radius: 24px;
+}
+
+/* 12. 自定义滚动条 */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, #1e90ff 0%, #4FC3F7 100%);
+  border-radius: 5px;
+  
+  &:hover {
+    background: linear-gradient(135deg, #0d6efd 0%, #29B6F6 100%);
+  }
+}
