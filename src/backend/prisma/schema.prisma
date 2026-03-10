@@ -1,0 +1,617 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                  String        @id @default(uuid())
+  username            String        @unique
+  email               String?       @unique
+  passwordHash        String        @map("password_hash")
+  role                Role
+  parentId            String?       @map("parent_id")
+  profilePictureUrl   String?       @map("profile_picture_url")
+  displayName         String?       @map("display_name")
+  age                 Int?
+  grade               String?
+  
+  // 积分与等级相关字段
+  totalPoints         Int           @default(0) @map("total_points")
+  currentPoints       Int           @default(0) @map("current_points")
+  currentLevelId      String?       @map("current_level_id")
+  levelUpAt           DateTime?     @map("level_up_at")
+  
+  // 家长管理字段
+  dailyLearningGoal   Int           @default(60) @map("daily_learning_goal")
+  streakDays          Int           @default(0) @map("streak_days")
+  lastCheckinDate     DateTime?     @map("last_checkin_date")
+  
+  // 时间戳
+  createdAt           DateTime      @default(now()) @map("created_at")
+  updatedAt           DateTime      @default(now()) @map("updated_at")
+  
+  // 关系
+  parent              User?         @relation("ParentChildren", fields: [parentId], references: [id])
+  children            User[]        @relation("ParentChildren")
+  currentLevel        Level?        @relation("UserCurrentLevel", fields: [currentLevelId], references: [id])
+  
+  // 其他关系
+  sessions            UserSession[]
+  createdContents     StudyContent[] @relation("StudyContentCreatedBy")
+  reviewedContents    StudyContent[] @relation("StudyContentReviewedBy")
+  createdQuizzes      Quiz[]        @relation("QuizCreatedBy")
+  createdRewards      Reward[]      @relation("RewardCreatedBy")
+  studyPlans          StudyPlan[]   @relation("StudyPlanChild")
+  checkins            Checkin[]
+  pointTransactions   PointTransaction[] @relation("PointTransactionChild")
+  parentTransactions  PointTransaction[] @relation("PointTransactionParent")
+  wordbooks           Wordbook[]
+  createdWords        Word[]        @relation("WordCreatedBy")
+  aiTasks             AITask[]
+  notifications       Notification[]
+  rewardRedemptions   RewardRedemption[] @relation("RewardRedemptionChild")
+  reviewedRedemptions RewardRedemption[] @relation("RewardRedemptionReviewedBy")
+  
+  @@map("users")
+}
+
+model UserSession {
+  id          String   @id @default(uuid())
+  userId      String   @map("user_id")
+  token       String
+  expiresAt   DateTime @map("expires_at")
+  createdAt   DateTime @default(now()) @map("created_at")
+  
+  user        User     @relation(fields: [userId], references: [id])
+  
+  @@map("user_sessions")
+}
+
+model Level {
+  id                  String   @id @default(uuid())
+  levelNumber         Int      @unique @map("level_number")
+  name                String
+  description         String?
+  pointsThreshold     Int      @map("points_threshold")
+  iconUrl             String   @map("icon_url")
+  badgeUrl            String?  @map("badge_url")
+  unlockFeatures      String[] @map("unlock_features")
+  primaryColor        String?  @map("primary_color")
+  secondaryColor      String?  @map("secondary_color")
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @default(now()) @map("updated_at")
+  
+  // 关系
+  users               User[]   @relation("UserCurrentLevel")
+  
+  @@map("levels")
+}
+
+model Subject {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  displayName String   @map("display_name")
+  iconUrl     String?  @map("icon_url")
+  description String?
+  sortOrder   Int      @default(0) @map("sort_order")
+  createdAt   DateTime @default(now()) @map("created_at")
+  
+  // 关系
+  contents    StudyContent[]
+  quizzes     Quiz[]
+  
+  @@map("subjects")
+}
+
+model DifficultyLevel {
+  id                  String   @id @default(uuid())
+  name                String   @unique
+  displayName         String   @map("display_name")
+  description         String?
+  recommendedAgeMin   Int?     @map("recommended_age_min")
+  recommendedAgeMax   Int?     @map("recommended_age_max")
+  pointsMultiplier    Float    @default(1.0) @map("points_multiplier")
+  sortOrder           Int      @default(0) @map("sort_order")
+  createdAt           DateTime @default(now()) @map("created_at")
+  
+  // 关系
+  contents            StudyContent[]
+  aiTasks             AITask[]
+  
+  @@map("difficulty_levels")
+}
+
+model StudyContent {
+  id                  String         @id @default(uuid())
+  title               String
+  description         String?
+  contentType         ContentType    @map("content_type")
+  subjectId           String         @map("subject_id")
+  difficultyId        String         @map("difficulty_id")
+  
+  // 媒体资源
+  videoUrl            String?        @map("video_url")
+  thumbnailUrl        String?        @map("thumbnail_url")
+  duration            Int
+  
+  // 元数据
+  tags                String[]
+  aiPrompt            String?        @map("ai_prompt")
+  aiJobId             String?        @map("ai_job_id")
+  
+  // 状态管理
+  status              ContentStatus  @default("active")
+  reviewedBy          String?        @map("reviewed_by")
+  reviewedAt          DateTime?      @map("reviewed_at")
+  
+  // 测验关联
+  hasQuiz             Boolean        @default(false)
+  quizId              String?        @map("quiz_id")
+  
+  createdBy           String?        @map("created_by")
+  createdAt           DateTime       @default(now()) @map("created_at")
+  updatedAt           DateTime       @default(now()) @map("updated_at")
+  
+  // 关系
+  subject             Subject        @relation(fields: [subjectId], references: [id])
+  difficulty          DifficultyLevel @relation(fields: [difficultyId], references: [id])
+  creator             User?          @relation("StudyContentCreatedBy", fields: [createdBy], references: [id])
+  reviewer            User?          @relation("StudyContentReviewedBy", fields: [reviewedBy], references: [id])
+  quiz                Quiz?          @relation(fields: [quizId], references: [id])
+  studyPlans          StudyPlan[]
+  
+  @@map("study_contents")
+}
+
+model StudyPlan {
+  id                  String   @id @default(uuid())
+  childId             String   @map("child_id")
+  contentId           String   @map("content_id")
+  planDate            DateTime @map("plan_date")
+  scheduledTime       String?  @map("scheduled_time")
+  
+  // 完成状态
+  status              PlanStatus @default("pending")
+  startedAt           DateTime? @map("started_at")
+  completedAt         DateTime? @map("completed_at")
+  actualDuration      Int?      @map("actual_duration")
+  
+  // 积分奖励
+  pointsAwarded       Int      @default(0) @map("points_awarded")
+  checkinId           String?  @map("checkin_id")
+  
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @default(now()) @map("updated_at")
+  
+  // 关系
+  child               User     @relation("StudyPlanChild", fields: [childId], references: [id])
+  content             StudyContent @relation(fields: [contentId], references: [id])
+  checkin             Checkin? @relation(fields: [checkinId], references: [id])
+  
+  @@unique([childId, contentId, planDate])
+  @@map("study_plans")
+}
+
+model Checkin {
+  id                  String   @id @default(uuid())
+  childId             String   @map("child_id")
+  planId              String   @map("plan_id")
+  
+  // 时间记录
+  startTime           DateTime @map("start_time")
+  endTime             DateTime? @map("end_time")
+  totalDuration       Int?      @map("total_duration")
+  
+  // 打卡结果
+  isSuccessful        Boolean  @default(false) @map("is_successful")
+  successCriteria     Int?     @map("success_criteria")
+  notes               String?
+  
+  createdAt           DateTime @default(now()) @map("created_at")
+  
+  // 关系
+  child               User     @relation(fields: [childId], references: [id])
+  plan                StudyPlan @relation(fields: [planId], references: [id])
+  
+  @@map("checkins")
+}
+
+model PointTransaction {
+  id                  String          @id @default(uuid())
+  childId             String          @map("child_id")
+  transactionType     TransactionType @map("transaction_type")
+  
+  // 交易详情
+  points              Int
+  balanceAfter        Int             @map("balance_after")
+  description         String
+  
+  // 关联实体
+  referenceType       String?         @map("reference_type")
+  referenceId         String?         @map("reference_id")
+  
+  // 家长操作记录
+  parentOperatorId    String?         @map("parent_operator_id")
+  reason              String?
+  
+  createdAt           DateTime        @default(now()) @map("created_at")
+  
+  // 关系
+  child               User            @relation("PointTransactionChild", fields: [childId], references: [id])
+  parentOperator      User?           @relation("PointTransactionParent", fields: [parentOperatorId], references: [id])
+  
+  @@map("point_transactions")
+}
+
+model Wordbook {
+  id                  String   @id @default(uuid())
+  childId             String   @map("child_id")
+  name                String
+  description         String?
+  coverImageUrl       String?  @map("cover_image_url")
+  language            String   @default("english")
+  
+  // 导入方式
+  importMethod        ImportMethod? @map("import_method")
+  importSource        String?  @map("import_source")
+  
+  // 学习进度
+  totalWords          Int      @default(0) @map("total_words")
+  masteredWords       Int      @default(0) @map("mastered_words")
+  reviewWords         Int      @default(0) @map("review_words")
+  
+  isPublic            Boolean  @default(false) @map("is_public")
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @default(now()) @map("updated_at")
+  
+  // 关系
+  child               User     @relation(fields: [childId], references: [id])
+  words               WordbookWord[]
+  
+  @@map("wordbooks")
+}
+
+model Word {
+  id                  String   @id @default(uuid())
+  word                String
+  phonetic            String?
+  definition          String
+  exampleSentence     String?  @map("example_sentence")
+  partOfSpeech        String?  @map("part_of_speech")
+  difficulty          String   @default("medium")
+  
+  // 多媒体资源
+  audioUrl            String?  @map("audio_url")
+  imageUrl            String?  @map("image_url")
+  
+  // 来源标记
+  source              String   @default("preset")
+  createdBy           String?  @map("created_by")
+  
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @default(now()) @map("updated_at")
+  
+  // 关系
+  creator             User?    @relation("WordCreatedBy", fields: [createdBy], references: [id])
+  wordbooks           WordbookWord[]
+  
+  @@map("words")
+}
+
+model WordbookWord {
+  id                  String   @id @default(uuid())
+  wordbookId          String   @map("wordbook_id")
+  wordId              String   @map("word_id")
+  addedAt             DateTime @default(now()) @map("added_at")
+  
+  // 学习状态
+  status              WordStatus @default("new")
+  lastReviewedAt      DateTime? @map("last_reviewed_at")
+  reviewCount         Int      @default(0) @map("review_count")
+  correctCount        Int      @default(0) @map("correct_count")
+  incorrectCount      Int      @default(0) @map("incorrect_count")
+  
+  // 艾宾浩斯记忆曲线计划
+  nextReviewTime      DateTime? @map("next_review_time")
+  memoryStage         Int      @default(0) @map("memory_stage")
+  
+  // 关系
+  wordbook            Wordbook @relation(fields: [wordbookId], references: [id])
+  word                Word     @relation(fields: [wordId], references: [id])
+  studyRecords        WordStudyRecord[]
+  
+  @@unique([wordbookId, wordId])
+  @@map("wordbook_words")
+}
+
+model WordStudyRecord {
+  id                  String   @id @default(uuid())
+  wordbookWordId      String   @map("wordbook_word_id")
+  childId             String   @map("child_id")
+  
+  // 学习方式
+  studyMode           StudyMode @map("study_mode")
+  
+  // 学习结果
+  isCorrect           Boolean
+  responseTime        Int?     @map("response_time")
+  userInput           String?
+  
+  // 发音停顿相关
+  pronunciationPlayed Boolean  @default(false) @map("pronunciation_played")
+  pauseDuration       Int      @default(10) @map("pause_duration")
+  
+  createdAt           DateTime @default(now()) @map("created_at")
+  
+  // 关系
+  wordbookWord        WordbookWord @relation(fields: [wordbookWordId], references: [id])
+  child               User         @relation(fields: [childId], references: [id])
+  
+  @@map("word_study_records")
+}
+
+model Quiz {
+  id                  String   @id @default(uuid())
+  title               String
+  description         String?
+  contentId           String?  @map("content_id")
+  subjectId           String   @map("subject_id")
+  
+  // 测验配置
+  timeLimit           Int      @default(300) @map("time_limit")
+  passingScore        Int      @default(60) @map("passing_score")
+  maxAttempts         Int      @default(3) @map("max_attempts")
+  
+  createdBy           String?  @map("created_by")
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @default(now()) @map("updated_at")
+  
+  // 关系
+  content             StudyContent? @relation(fields: [contentId], references: [id])
+  subject             Subject       @relation(fields: [subjectId], references: [id])
+  creator             User?         @relation("QuizCreatedBy", fields: [createdBy], references: [id])
+  questions           QuizQuestion[]
+  results             QuizResult[]
+  
+  @@map("quizzes")
+}
+
+model QuizQuestion {
+  id                  String   @id @default(uuid())
+  quizId              String   @map("quiz_id")
+  questionText        String   @map("question_text")
+  questionType        QuestionType @map("question_type")
+  
+  // 选项
+  options             Json?
+  correctAnswer       String?  @map("correct_answer")
+  
+  // 分值
+  points              Int      @default(10)
+  sortOrder           Int      @default(0) @map("sort_order")
+  
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @default(now()) @map("updated_at")
+  
+  // 关系
+  quiz                Quiz     @relation(fields: [quizId], references: [id])
+  
+  @@map("quiz_questions")
+}
+
+model QuizResult {
+  id                  String   @id @default(uuid())
+  childId             String   @map("child_id")
+  quizId              String   @map("quiz_id")
+  
+  // 分数与状态
+  score               Int
+  totalPoints         Int      @map("total_points")
+  earnedPoints        Int      @map("earned_points")
+  passingStatus       PassingStatus @map("passing_status")
+  
+  // 时间记录
+  startedAt           DateTime @map("started_at")
+  completedAt         DateTime @map("completed_at")
+  duration            Int
+  
+  // 详细答案
+  answers             Json
+  
+  createdAt           DateTime @default(now()) @map("created_at")
+  
+  // 关系
+  child               User     @relation(fields: [childId], references: [id])
+  quiz                Quiz     @relation(fields: [quizId], references: [id])
+  
+  @@unique([childId, quizId, createdAt])
+  @@map("quiz_results")
+}
+
+model Reward {
+  id                  String   @id @default(uuid())
+  name                String
+  description         String?
+  imageUrl            String?  @map("image_url")
+  
+  // 兑换设置
+  pointsRequired      Int      @map("points_required")
+  stockQuantity       Int      @default(-1) @map("stock_quantity")
+  category            String?
+  
+  // 状态管理
+  isActive            Boolean  @default(true) @map("is_active")
+  parentApprovalRequired Boolean @default(true) @map("parent_approval_required")
+  
+  createdBy           String?  @map("created_by")
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @default(now()) @map("updated_at")
+  
+  // 关系
+  creator             User?    @relation("RewardCreatedBy", fields: [createdBy], references: [id])
+  redemptions         RewardRedemption[]
+  
+  @@map("rewards")
+}
+
+model RewardRedemption {
+  id                  String   @id @default(uuid())
+  childId             String   @map("child_id")
+  rewardId            String   @map("reward_id")
+  
+  // 兑换状态
+  status              RedemptionStatus @default("pending")
+  pointsDeducted      Int      @map("points_deducted")
+  
+  // 家长审批
+  reviewedBy          String?  @map("reviewed_by")
+  reviewedAt          DateTime? @map("reviewed_at")
+  reviewNotes         String?  @map("review_notes")
+  
+  // 兑换信息
+  redemptionCode      String?  @map("redemption_code")
+  
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @default(now()) @map("updated_at")
+  
+  // 关系
+  child               User     @relation("RewardRedemptionChild", fields: [childId], references: [id])
+  reward              Reward   @relation(fields: [rewardId], references: [id])
+  reviewer            User?    @relation("RewardRedemptionReviewedBy", fields: [reviewedBy], references: [id])
+  
+  @@map("reward_redemptions")
+}
+
+model AITask {
+  id                  String   @id @default(uuid())
+  userId              String   @map("user_id")
+  topic               String
+  subjectId           String   @map("subject_id")
+  difficultyId        String   @map("difficulty_id")
+  
+  // 任务状态
+  status              AITaskStatus @default("queued")
+  jobId               String?  @map("job_id")
+  
+  // 结果
+  resultContentId     String?  @map("result_content_id")
+  errorMessage        String?  @map("error_message")
+  
+  // 时间记录
+  startedAt           DateTime? @map("started_at")
+  completedAt         DateTime? @map("completed_at")
+  createdAt           DateTime @default(now()) @map("created_at")
+  
+  // 关系
+  user                User     @relation(fields: [userId], references: [id])
+  subject             Subject  @relation(fields: [subjectId], references: [id])
+  difficulty          DifficultyLevel @relation(fields: [difficultyId], references: [id])
+  resultContent       StudyContent? @relation(fields: [resultContentId], references: [id])
+  
+  @@map("ai_tasks")
+}
+
+model Notification {
+  id                  String   @id @default(uuid())
+  userId              String   @map("user_id")
+  type                String
+  title               String
+  message             String
+  
+  // 关联实体
+  relatedType         String?  @map("related_type")
+  relatedId           String?  @map("related_id")
+  
+  // 阅读状态
+  isRead              Boolean  @default(false) @map("is_read")
+  readAt              DateTime? @map("read_at")
+  
+  createdAt           DateTime @default(now()) @map("created_at")
+  
+  // 关系
+  user                User     @relation(fields: [userId], references: [id])
+  
+  @@map("notifications")
+}
+
+// 枚举类型
+enum Role {
+  parent
+  child
+}
+
+enum ContentType {
+  preset
+  ai_generated
+  custom
+}
+
+enum ContentStatus {
+  active
+  inactive
+  pending_review
+}
+
+enum PlanStatus {
+  pending
+  in_progress
+  completed
+  skipped
+}
+
+enum TransactionType {
+  checkin_reward
+  quiz_reward
+  word_study_reward
+  manual_deduction
+  reward_redemption
+  system_adjustment
+}
+
+enum ImportMethod {
+  manual
+  text_import
+  photo_ocr
+}
+
+enum WordStatus {
+  new
+  learning
+  reviewing
+  mastered
+}
+
+enum StudyMode {
+  spell
+  pronunciation
+  multiple_choice
+}
+
+enum QuestionType {
+  multiple_choice
+  true_false
+  short_answer
+}
+
+enum PassingStatus {
+  passed
+  failed
+}
+
+enum RedemptionStatus {
+  pending
+  approved
+  rejected
+  fulfilled
+}
+
+enum AITaskStatus {
+  queued
+  processing
+  completed
+  failed
+}
