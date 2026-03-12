@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "public": false,
+  "builds": [
+    {
+      "src": "src/frontend/ **",
+      "use": "@vercel/static"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/(.*)",
+      "dest": "src/frontend/public/$1"
+    }
+  ],
+  "env": {
+    "VITE_API_BASE_URL": "https://your-backend.railway.app"
+  }
+}
